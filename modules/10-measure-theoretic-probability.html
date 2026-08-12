@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 10: Measure Theoretic Probability</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 10: Measure Theoretic Probability</span><span class="spacer"></span><a href="../modules/09-limit-theorems-and-convergence.html">&larr; Prev</a><a href="../modules/11-discrete-time-stochastic-processes.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 10: Measure-Theoretic Probability</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> The &quot;elementary&quot; probability of Modules 1–9 is built on intuition. But to handle <em>infinite</em> sample spaces rigorously, to exchange limits and integrals freely, and to understand modern results (martingales, Brownian motion, conditional expectation), you need <strong>measure theory</strong>. This is the language of graduate probability — the rigorous foundation that makes everything earlier <em>actually work</em>. It's harder, but it's the difference between a formula-rememberer and a mathematician.</p>
+</blockquote>
+<hr />
+<h2>10.1 Why We Need This Level of Rigor</h2>
+<ul>
+<li>On an infinite sample space (e.g., all real numbers), &quot;probability&quot; can't be assigned to <em>every</em> subset without contradictions (the classic Vitali set: an unmeasurable set). We need to restrict to <strong>measurable</strong> subsets.</li>
+<li>Exchanging limits and integrals ($\lim \int = \int \lim$) isn't always legal without the right theorems — measure theory supplies them.</li>
+<li>Concepts like &quot;conditional expectation given an infinite sigma-algebra&quot; are meaningless without measure-theoretic definitions.</li>
+<li>The whole of stochastic calculus (Module 12) rests on it.</li>
+</ul>
+<hr />
+<h2>10.2 Sigma-Algebras</h2>
+<p>A <strong>$\sigma$-algebra</strong> (sigma-field) $\mathcal{F}$ on a set $\Omega$ is a collection of subsets (the &quot;events we can measure&quot;) satisfying:</p>
+<ol>
+<li>$\emptyset \in \mathcal{F}$.</li>
+<li>Closed under complement: $A \in \mathcal{F} \Rightarrow A^c \in \mathcal{F}$.</li>
+<li>Closed under countable unions: $A_1, A_2, \ldots \in \mathcal{F} \Rightarrow \bigcup_i A_i \in \mathcal{F}$.</li>
+</ol>
+<p>(Countable intersections follow from De Morgan.)</p>
+<blockquote>
+<p><strong>Example 1 (trivial).</strong> $\mathcal{F} = \{\emptyset, \Omega\}$ — the trivial $\sigma$-algebra: no information.</p>
+<p><strong>Example 2 (power set).</strong> $\mathcal{F} = 2^\Omega$ = all subsets of $\Omega$. For finite $\Omega$ this is fine.</p>
+<p><strong>Example 3 (coin flip).</strong> $\Omega = \{HH, HT, TH, TT\}$. A $\sigma$-algebra of interest: $\mathcal{F} = \{\emptyset, \{HH,HT\}, \{TH,TT\}, \Omega\}$ — &quot;we only learn the first coin's outcome.&quot; This &quot;coarse&quot; $\sigma$-algebra encodes <em>partial information</em> — the key idea for filtrations (Module 11).</p>
+</blockquote>
+<p><strong>Generated $\sigma$-algebra:</strong> $\sigma(\mathcal{C})$ = smallest $\sigma$-algebra containing a collection $\mathcal{C}$. This is how you build $\sigma$-algebras on the real line.</p>
+<hr />
+<h2>10.3 Borel Sets</h2>
+<p>The <strong>Borel $\sigma$-algebra</strong> on $\mathbb{R}$ is the one generated by all open intervals:</p>
+<p>$$\mathcal{B} = \sigma(\{(a, b) : a < b\})$$</p>
+<p>Equivalently generated by $\{(-\infty, x] : x \in \mathbb{R}\}$ — closed rays. Members are <strong>Borel sets</strong>. Every interval, every open/closed set, every countable union of them, is Borel.</p>
+<p><strong>Why this matters:</strong> we <em>cannot</em> assign probability to all subsets of $\mathbb{R}$ in a translation-invariant, countably-additive way. Restricting to Borel sets (which include everything you'll ever practically encounter) fixes this. On $\mathbb{R}^n$ the Borel $\sigma$-algebra is generated by rectangles.</p>
+<hr />
+<h2>10.4 Probability Spaces</h2>
+<p>A <strong>probability space</strong> is a triple:</p>
+<p>$$(\Omega, \mathcal{F}, P)$$</p>
+<ul>
+<li>$\Omega$: sample space (set of outcomes).</li>
+<li>$\mathcal{F}$: a $\sigma$-algebra on $\Omega$ (the measurable events).</li>
+<li>$P$: a <strong>probability measure</strong> — a function $\mathcal{F} \to [0,1]$ with $P(\Omega) = 1$ and countable additivity.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> A fair die: $\Omega = \{1,\ldots,6\}$, $\mathcal{F} = 2^\Omega$, $P(A) = |A|/6$. This is a complete, rigorous probability space.</p>
+</blockquote>
+<p><strong>Why all this ceremony?</strong> The event collection $\mathcal{F}$ tells you <em>what questions are legitimate to ask</em>. You can only assign probabilities to events in $\mathcal{F}$ — this is precisely what lets infinite sample spaces work.</p>
+<hr />
+<h2>10.5 Probability Measures and Their Properties</h2>
+<p>A <strong>measure</strong> $\mu$ on $(\Omega, \mathcal{F})$ is a function $\mathcal{F} \to [0, \infty]$ with:</p>
+<ul>
+<li>$\mu(\emptyset) = 0$,</li>
+<li>countable additivity: $\mu(\bigcup_i A_i) = \sum_i \mu(A_i)$ for disjoint $A_i$.</li>
+</ul>
+<p>A <strong>probability measure</strong> additionally has $\mu(\Omega) = 1$ (hence the &quot;probability&quot;).
+Lebesgue measure $\lambda$ on $\mathbb{R}$ is the measure with $\lambda([a,b]) = b - a$ — &quot;length.&quot;</p>
+<p><strong>Automatic consequences:</strong> continuity from below/above ($A_n \uparrow A \Rightarrow \mu(A_n) \to \mu(A)$), finite additivity, subadditivity (union bound). These follow purely from the axioms — no assumptions needed.</p>
+<hr />
+<h2>10.6 Measurable Functions</h2>
+<p>A function $f : (\Omega, \mathcal{F}) \to (\mathbb{R}, \mathcal{B})$ is <strong>measurable</strong> if the preimage of every Borel set is measurable:</p>
+<p>$$f^{-1}(B) \in \mathcal{F} \quad \forall B \in \mathcal{B}$$</p>
+<p>Equivalently: $\{f \le x\} = f^{-1}((-\infty, x]) \in \mathcal{F}$ for all $x$. So &quot;measurable&quot; = &quot;its level sets are events we can measure.&quot;</p>
+<p><strong>Measurability is preserved</strong> by sums, products, limits, compositions of continuous maps. If $f$ and $g$ are measurable, so are $f+g$, $fg$, $\max(f,g)$, $\lim f_n$.</p>
+<hr />
+<h2>10.7 Random Variables as Measurable Functions</h2>
+<p>A <strong>random variable</strong> is <em>defined</em> to be a measurable function $X : \Omega \to \mathbb{R}$.</p>
+<ul>
+<li>$P(X \le x) = P(\{\omega : X(\omega) \le x\})$ is well-defined <em>because</em> $X$ is measurable.</li>
+<li>The <strong>distribution</strong> of $X$ is the push-forward measure $\mu_X(B) = P(X^{-1}(B))$ on $(\mathbb{R}, \mathcal{B})$.</li>
+<li>The <strong>distribution function</strong> $F(x) = \mu_X((-\infty, x])$ determines $\mu_X$ uniquely.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> On the die space, $X(\omega) = \omega$. Measurable (finite space ⇒ all functions measurable). The distribution is uniform on $\{1,\ldots,6\}$.</p>
+</blockquote>
+<p><strong>Two important views of a random variable:</strong></p>
+<ol>
+<li><em>Old view (Module 4):</em> a random number with a distribution.</li>
+<li><em>New view:</em> a deterministic function on $\Omega$; the &quot;randomness&quot; lives entirely in $P$. This view is what makes conditioning and stochastic processes rigorous.</li>
+</ol>
+<hr />
+<h2>10.8 Distribution Functions and Lebesgue–Stieltjes Measures</h2>
+<ul>
+<li><strong>Distribution function:</strong> $F(x) = P(X \le x)$ — non-decreasing, right-continuous, $F(-\infty)=0$, $F(+\infty)=1$.</li>
+<li><strong>Lebesgue–Stieltjes measure $\mu_F$:</strong> for any such $F$, there's a unique measure on $(\mathbb{R}, \mathcal{B})$ with $\mu_F((a,b]) = F(b) - F(a)$.</li>
+</ul>
+<p><strong>Every distribution function corresponds to a probability measure, and vice versa.</strong> This is the bridge from &quot;probabilities of events&quot; (set function $P$) to &quot;CDF&quot; (point function $F$). Discrete distributions give atoms; continuous ones give densities (when absolutely continuous).</p>
+<hr />
+<h2>10.9 Carathéodory Extension Theorem</h2>
+<p>The heavy hammer that justifies &quot;define a measure on intervals, extend to everything.&quot; If $\mu_0$ is a countably-additive &quot;pre-measure&quot; on a field $\mathcal{A}$ (e.g., intervals), then there exists a <strong>unique</strong> measure $\mu$ on $\sigma(\mathcal{A})$ extending $\mu_0$.</p>
+<blockquote>
+<p><strong>Why it matters:</strong> you can't easily define a measure on all Borel sets directly. But you <em>can</em> define it on intervals ($\lambda([a,b]) = b-a$) and the extension theorem guarantees a unique measure on $\mathcal{B}$ = Lebesgue measure. Same for probability distributions: define $P((a,b]) = F(b) - F(a)$ on finite unions of intervals, extend.</p>
+</blockquote>
+<hr />
+<h2>10.10 Lebesgue Integration</h2>
+<p>The <strong>Lebesgue integral</strong> extends the Riemann integral to all measurable functions, with clean limit theorems. Built in four steps:</p>
+<ol>
+<li><strong>Indicator:</strong> $\int \mathbb{1}_A\, d\mu = \mu(A)$.</li>
+<li><strong>Simple functions:</strong> $\int \sum a_i \mathbb{1}_{A_i} d\mu = \sum a_i \mu(A_i)$.</li>
+<li><strong>Non-negative measurable $f$:</strong> $\int f\, d\mu = \sup\{\int s\, d\mu : 0 \le s \le f,\ s \text{ simple}\}$.</li>
+<li><strong>General $f = f^+ - f^-$:</strong> $\int f = \int f^+ - \int f^-$ when finite.</li>
+</ol>
+<p><strong>Notation:</strong> $\int f \, dP = E[X]$ — <em>expectation is just Lebesgue integration against $P$</em>.</p>
+<p><strong>Key differences from Riemann:</strong></p>
+<ul>
+<li>Handles &quot;pathological&quot; functions cleanly.</li>
+<li>Limits behave: the monotone and dominated convergence theorems (next) make $\lim \int = \int \lim$ legal under mild conditions.</li>
+<li>For continuous/absolutely-continuous cases it agrees with Riemann/improper integrals — so you rarely notice the switch in practice.</li>
+</ul>
+<hr />
+<h2>10.11 Monotone Convergence Theorem (MCT)</h2>
+<p>If $0 \le f_1 \le f_2 \le \cdots$ and $f_n \uparrow f$ pointwise, then</p>
+<p>$$\int f_n \, d\mu \uparrow \int f \, d\mu$$</p>
+<p><em>&quot;Monotone limits pass through the integral.&quot;</em> No domination needed — just monotonicity and non-negativity.</p>
+<blockquote>
+<p><strong>Application:</strong> compute $E[X]$ for $X \ge 0$ as $\lim_{n} E[\min(X, n)]$, or approximate with simple functions.</p>
+</blockquote>
+<hr />
+<h2>10.12 Dominated Convergence Theorem (DCT)</h2>
+<p>If $f_n \to f$ pointwise a.e. and $|f_n| \le g$ with $g$ integrable, then</p>
+<p>$$\int f_n \, d\mu \to \int f \, d\mu$$</p>
+<p>The &quot;dominating&quot; function $g$ prevents mass from escaping to infinity.</p>
+<blockquote>
+<p><strong>Application:</strong> exchange limits and expectations under domination. E.g., $E[\sin(X/n)] \to E[\sin(0)] = 0$ since $|\sin| \le 1$.</p>
+</blockquote>
+<hr />
+<h2>10.13 Fubini and Tonelli Theorems</h2>
+<p><strong>Tonelli:</strong> if $f \ge 0$ measurable, the double integral is well-defined regardless of order:</p>
+<p>$$\iint f(x,y)\, dx\, dy = \int\left(\int f\, dy\right)dx = \int\left(\int f\, dx\right)dy$$</p>
+<p><strong>Fubini:</strong> if $f$ is integrable (or any iterated integral of $|f|$ is finite), you may swap the order of integration.</p>
+<blockquote>
+<p><strong>Application (probability):</strong> $E[X] = \iint x\, f(x,y)\, dx\, dy = \int x\, f_X(x) dx$ — computing the mean from the joint density via either order. Also: the &quot;layer cake&quot; formula $E[X] = \int_0^\infty P(X > t)\, dt$ for $X \ge 0$ comes from Fubini.</p>
+</blockquote>
+<hr />
+<h2>10.14 Product Spaces</h2>
+<p>Given two measure spaces $(\Omega_1, \mathcal{F}_1, \mu_1)$ and $(\Omega_2, \mathcal{F}_2, \mu_2)$:</p>
+<ul>
+<li><strong>Product $\sigma$-algebra:</strong> $\mathcal{F}_1 \otimes \mathcal{F}_2 = \sigma(\{A_1 \times A_2 : A_i \in \mathcal{F}_i\})$.</li>
+<li><strong>Product measure:</strong> unique $\mu_1 \times \mu_2$ with $(\mu_1 \times \mu_2)(A_1 \times A_2) = \mu_1(A_1)\mu_2(A_2)$.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Two dice: product space of two uniform measures; rectangles $A_1 \times A_2$ have probability $|A_1||A_2|/36$. All of &quot;independent random variables&quot; lives in product spaces: independence of $X, Y$ is exactly that the joint law is the <em>product</em> of the marginal laws.</p>
+</blockquote>
+<hr />
+<h2>10.15 Independence via Sigma-Algebras</h2>
+<p>Events $A, B$ independent iff $P(A \cap B) = P(A)P(B)$.</p>
+<p><strong>Sub-$\sigma$-algebras $\mathcal{F}_1, \mathcal{F}_2$ are independent</strong> iff every $A_1 \in \mathcal{F}_1$ and $A_2 \in \mathcal{F}_2$ are independent.</p>
+<p><strong>Random variables $X, Y$ are independent</strong> iff their generated $\sigma$-algebras are independent:
+$$\sigma(X) \perp \sigma(Y) \iff P(X \le a, Y \le b) = P(X \le a)P(Y \le b) \ \forall a, b$$</p>
+<p>Here $\sigma(X) = \{X^{-1}(B) : B \in \mathcal{B}\}$ — &quot;all information obtainable from $X$.&quot;</p>
+<blockquote>
+<p><strong>Why this upgrade matters:</strong> it lets you talk about independence of <em>processes</em> (whole families of variables) and tail events (Kolmogorov 0–1 law), not just single variables.</p>
+</blockquote>
+<hr />
+<h2>10.16 The Pi-Lambda Theorem (Dynkin)</h2>
+<p>A workhorse for <em>uniqueness and equality of measures</em>. A <strong>$\pi$-system</strong> is closed under finite intersections; a <strong>$\lambda$-system</strong> is closed under complements and countable disjoint unions.</p>
+<p><strong>π–λ theorem:</strong> If a π-system $\mathcal{C} \subseteq \lambda$-system $\mathcal{L}$, then $\sigma(\mathcal{C}) \subseteq \mathcal{L}$.</p>
+<p><strong>Standard corollary:</strong> if two measures agree on a π-system generating $\mathcal{B}$, they agree on all of $\mathcal{B}$.</p>
+<blockquote>
+<p><strong>Application:</strong> to prove &quot;$X$ and $Y$ have the same distribution iff the CDFs agree&quot; — the rectangles $\{(-\infty, x]\}$ form a π-system generating $\mathcal{B}$.</p>
+</blockquote>
+<hr />
+<h2>10.17 Kolmogorov Extension Theorem</h2>
+<p>The basis for constructing <em>stochastic processes</em>. It says: if you have a <em>consistent</em> family of finite-dimensional distributions (marginals of a process's law at finitely many time points), then there exists a probability space and a process $(X_t)$ realizing them.</p>
+<p><em>Consistency:</em> $P_{t_1,\ldots,t_k}$ restricted to a subset of times must equal the corresponding smaller-index distribution.</p>
+<blockquote>
+<p><strong>Example.</strong> To define i.i.d. uniform(0,1) for $t \in [0,1]$ (a continuum of variables): specify $P(X_{t_1} \in A_1, \ldots, X_{t_n} \in A_n) = \prod \lambda(A_i)$; consistency is obvious; extension gives the process. This is how Brownian motion (Module 12) is built via the multivariate normal finite-dimensional laws.</p>
+</blockquote>
+<hr />
+<h2>10.18 Kolmogorov 0–1 Law</h2>
+<p><strong>Tail $\sigma$-algebra:</strong> $\mathcal{T} = \bigcap_n \sigma(X_n, X_{n+1}, \ldots)$ — events determined by the <em>far future</em> of a sequence.</p>
+<p><strong>Kolmogorov 0–1 law:</strong> if $X_1, X_2, \ldots$ are independent and $A \in \mathcal{T}$, then $P(A) \in \{0, 1\}$.</p>
+<blockquote>
+<p><strong>Examples of tail events (probability 0 or 1):</strong></p>
+<ul>
+<li>$\{\sum X_n \text{ converges}\}$</li>
+<li>$\{\limsup \bar{X}_n = c\}$ (this is why the SLLN is an &quot;almost sure&quot; statement)</li>
+<li>$\{\lim X_n \text{ exists}\}$</li>
+</ul>
+<p><strong>Non-tail event:</strong> $\{X_1 > 0\}$ — depends on early terms.</p>
+</blockquote>
+<p><strong>Why it matters:</strong> many convergence statements automatically hold with probability 0 or 1 — they can't be &quot;in between.&quot; This underpins Borel–Cantelli-based proofs of the SLLN.</p>
+<hr />
+<h2>10.19 Hewitt–Savage 0–1 Law</h2>
+<p><strong>Exchangeable events</strong> are invariant under finite permutations of the sequence. If $X_1, X_2, \ldots$ are i.i.d. and $A$ is an exchangeable event, then $P(A) \in \{0, 1\}$.</p>
+<blockquote>
+<p><strong>Example.</strong> For i.i.d. $X_i$ with finite mean, the event $\{\lim_n \bar{X}_n \text{ exists and equals } \mu\}$ is exchangeable and has probability 1.</p>
+</blockquote>
+<p><strong>Connection:</strong> de Finetti's theorem (Module 11) deals with exchangeable sequences; the Hewitt–Savage law guarantees their tail behavior is trivial.</p>
+<hr />
+<h2>10.20 Radon–Nikodym Theorem</h2>
+<p><strong>Densities, rigorously.</strong> If $\mu$ and $\nu$ are measures with $\nu \ll \mu$ ($\nu$ <em>absolutely continuous</em> w.r.t. $\mu$: $\mu(A) = 0 \Rightarrow \nu(A) = 0$), then there exists a measurable function $g \ge 0$ such that</p>
+<p>$$\nu(A) = \int_A g\, d\mu \quad \forall A$$</p>
+<p>Write $g = \frac{d\nu}{d\mu}$, the <strong>Radon–Nikodym derivative</strong>.</p>
+<blockquote>
+<p><strong>Probability view:</strong> $X$ has density $f$ w.r.t. Lebesgue measure iff $P_X \ll \lambda$; then $f = \frac{dP_X}{d\lambda}$. The &quot;density&quot; is just a derivative of measures!</p>
+</blockquote>
+<blockquote>
+<p><strong>Example.</strong> $P$ = distribution of $\text{Unif}(0,1)$, $\lambda$ = Lebesgue. $f = \mathbb{1}_{[0,1]}$. But the <em>distribution of a die</em> has $P_X \not\ll \lambda$ (atoms), so no density exists — which is exactly why discrete RVs need PMFs, not PDFs.</p>
+</blockquote>
+<hr />
+<h2>10.21 Conditional Expectation as a Random Variable</h2>
+<p>The measure-theoretic definition is the rigorous one:</p>
+<p>$Y = E[X \mid \mathcal{G}]$ is the (unique a.s.) random variable that is:</p>
+<ol>
+<li><strong>$\mathcal{G}$-measurable</strong>, and</li>
+<li>satisfies $E[Y \mathbb{1}_A] = E[X \mathbb{1}_A]$ for all $A \in \mathcal{G}$.</li>
+</ol>
+<p><em>Idea:</em> the best $\mathcal{G}$-measurable approximation to $X$ in the least-squares sense — a projection onto $L^2(\mathcal{G})$.</p>
+<p><strong>When $\mathcal{G} = \sigma(B)$:</strong> $E[X \mid B] = h(B)$ where $h(y) = E[X \mid B = y]$ — recovers the elementary definition. When $\mathcal{G}$ = trivial $\{\emptyset, \Omega\}$: $E[X \mid \mathcal{G}] = E[X]$.</p>
+<p><strong>Key properties (all rigorous now):</strong></p>
+<ul>
+<li><strong>Tower property:</strong> $E[E[X \mid \mathcal{G}_2] \mid \mathcal{G}_1] = E[X \mid \mathcal{G}_1]$ for $\mathcal{G}_1 \subseteq \mathcal{G}_2$. (&quot;The coarser information forgets the finer.&quot;)</li>
+<li><strong>Linearity, positivity, Jensen:</strong></li>
+<li><strong>Take out what is known:</strong> $E[ZX \mid \mathcal{G}] = Z\,E[X \mid \mathcal{G}]$ if $Z$ is $\mathcal{G}$-measurable.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Coin flips. $\mathcal{G}_n$ = information of first $n$ flips. $E[X_{n+1} \mid \mathcal{G}_n]$ = the best prediction of the next outcome given the past — exactly the object martingales (Module 11) are built from.</p>
+</blockquote>
+<hr />
+<h2>10.22 Regular Conditional Distributions</h2>
+<p>A <strong>regular conditional distribution</strong> of $X$ given $\mathcal{G}$ is a map $\omega \mapsto P_{X \mid \mathcal{G}}(\omega, B)$ that is a probability measure in $B$ for each $\omega$ and satisfies $P(X \in B \mid \mathcal{G})(\omega) = P_{X\mid\mathcal{G}}(\omega, B)$ a.s.</p>
+<p><em>Why &quot;regular&quot;?</em> The plain conditional expectation only gives <em>numbers</em> (moments). The regular version gives the <em>whole conditional law</em> — needed for Markov processes, filtering, and &quot;conditional distribution&quot; statements.</p>
+<blockquote>
+<p><strong>Example.</strong> $Y \sim \text{Unif}(0,1)$, $X \mid Y \sim \text{Binomial}(n, Y)$. Regular conditional distribution of $X$ given $\sigma(Y)$ is $P_{X\mid\sigma(Y)}(\omega, B) = \sum_{k \in B} \binom{n}{k} Y(\omega)^k (1-Y(\omega))^{n-k}$.</p>
+</blockquote>
+<hr />
+<h2>10.23 L^p Spaces</h2>
+<p>$$L^p = \{X : E[|X|^p] < \infty\}, \qquad \|X\|_p = (E[|X|^p])^{1/p}$$</p>
+<p><strong>Facts:</strong></p>
+<ul>
+<li>$\|\cdot\|_p$ is a norm for $p \ge 1$ (Minkowski inequality).</li>
+<li>$L^p \subseteq L^q$ for $p \ge q$ on probability spaces (Jensen/Hölder) — more moments ⇒ nicer tails.</li>
+<li>Hölder's inequality gives $E[XY] \le \|X\|_p \|Y\|_q$; Cauchy–Schwarz is $p=q=2$.</li>
+<li>$L^2$ is a <strong>Hilbert space</strong> (next section).</li>
+</ul>
+<hr />
+<h2>10.24 Hilbert Space View of Random Variables</h2>
+<p>On $L^2$, define the inner product $\langle X, Y \rangle = E[XY]$. Then:</p>
+<ul>
+<li><strong>Orthogonality:</strong> $\langle X, Y\rangle = 0$ means <em>uncorrelated</em>, not independent.</li>
+<li><strong>Norm:</strong> $\|X\|_2 = \sqrt{E[X^2]}$.</li>
+<li><strong>Projection:</strong> $E[X \mid \mathcal{G}]$ is the orthogonal projection of $X$ onto the closed subspace $L^2(\mathcal{G}) \subseteq L^2$. <em>Conditional expectation is a projection.</em></li>
+<li>Best linear predictor: minimize $E[(X - (aY+b))^2]$ → solved by projection → the regression line with slope $\frac{\operatorname{Cov}(X,Y)}{\operatorname{Var}(Y)}$.</li>
+<li>Fourier-type expansions (Karhunen–Loève) underpin Gaussian processes.</li>
+</ul>
+<blockquote>
+<p><strong>Visual:</strong> $L^2$ is an infinite-dimensional vector space of random variables; conditioning = dropping a perpendicular.</p>
+</blockquote>
+<hr />
+<h2>10.25 Worked Problems</h2>
+<p><strong>Problem 1.</strong> Verify $\{\emptyset, \Omega\}$ and $2^\Omega$ are $\sigma$-algebras. (Trivial checks of the three axioms.)</p>
+<p><strong>Problem 2.</strong> Show $\sigma(\{(-\infty, x] : x \in \mathbb{R}\}) = \mathcal{B}$.</p>
+<ul>
+<li>Open intervals: $(a, b) = (-\infty, b) \setminus (-\infty, a]$, and $(-\infty, b) = \bigcup_n (-\infty, b - 1/n]$. Both directions of generation follow.</li>
+</ul>
+<p><strong>Problem 3.</strong> MCT application: $E[X]$ for geometric(1/2) via truncation.</p>
+<ul>
+<li>$X = \lim_n \min(X, n)$; MCT gives $E[X] = \lim_n E[\min(X,n)] = 2$.</li>
+</ul>
+<p><strong>Problem 4.</strong> DCT application: if $|X_n| \le Y$ with $E[Y] < \infty$ and $X_n \to X$ a.s., then $E[X_n] \to E[X]$. (Direct DCT with $g = Y$.)</p>
+<p><strong>Problem 5.</strong> Fubini: for $X \ge 0$, $E[X] = \int_0^\infty P(X > t)\, dt$.</p>
+<ul>
+<li>$E[X] = \int_\Omega X(\omega)\, dP = \int_\Omega \int_0^\infty \mathbb{1}_{t < X(\omega)} dt\, dP = \int_0^\infty P(X > t)\, dt$ (Tonelli). ✓</li>
+</ul>
+<p><strong>Problem 6.</strong> Tower property: $E[E[X \mid \mathcal{G}_1] \mid \mathcal{G}_0] = E[X \mid \mathcal{G}_0]$ for $\mathcal{G}_0 \subseteq \mathcal{G}_1$ — verify via the defining property (both sides $\mathcal{G}_0$-measurable with matching integrals on $\mathcal{G}_0$ sets).</p>
+<hr />
+<h2>10.26 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Thinking &quot;all subsets are events&quot;</strong> — on infinite spaces, restrict to $\mathcal{F}$; unmeasurable sets exist.</li>
+<li><strong>Swapping limits and integrals without checking</strong> — use MCT (monotone) or DCT (dominated).</li>
+<li><strong>Ignoring $P(X \mid \mathcal{G})$ is a random variable</strong> — it varies with $\omega$, not a single number.</li>
+<li><strong>Confusing conditional expectation with conditional distribution</strong> — the former is a number/function, the latter a measure.</li>
+<li><strong>Forgetting Radon–Nikodym needs absolute continuity</strong> — discrete distributions have no density w.r.t. Lebesgue.</li>
+<li><strong>Thinking uncorrelated = independent</strong> — orthogonality in $L^2$ ≠ independence.</li>
+</ol>
+<hr />
+<h2>10.27 Key Takeaways</h2>
+<ul>
+<li>$\sigma$-algebra = what you can measure; Borel sets = the standard measurable subsets of $\mathbb{R}$.</li>
+<li>Probability space $(\Omega, \mathcal{F}, P)$ is the rigorous home of all probability.</li>
+<li>Random variables = measurable functions; distributions = push-forward measures.</li>
+<li>Carathéodory extends interval-based measures to all Borel sets.</li>
+<li>Lebesgue integral + MCT/DCT = clean limit/expectation manipulation.</li>
+<li>Fubini/Tonelli = free exchange of integrals.</li>
+<li>Independence = independence of generated $\sigma$-algebras.</li>
+<li>Kolmogorov extension builds processes; 0–1 laws trivialize tail events.</li>
+<li>Radon–Nikodym = densities exist iff absolutely continuous.</li>
+<li>Conditional expectation = projection onto $L^2(\mathcal{G})$.</li>
+<li>$L^p$ spaces and Hilbert space geometry make random variables geometric objects.</li>
+</ul>
+<p><strong>Next:</strong> Module 11 — Stochastic processes in discrete time.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

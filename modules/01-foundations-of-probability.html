@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 01: Foundations Of Probability</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 01: Foundations Of Probability</span><span class="spacer"></span><a href="../modules/02-counting-and-combinatorics.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 1: Foundations of Probability</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> Probability is the mathematics of uncertainty. It tells you <em>how likely</em> something is to happen. Before you can flip a coin, roll a die, or model the stock market, you need the language and rules that all of probability is built on. This module is that language.</p>
+</blockquote>
+<hr />
+<h2>1.1 What is Probability?</h2>
+<p><strong>Probability</strong> is a number between 0 and 1 that measures how likely an event is to occur.</p>
+<ul>
+<li><strong>0</strong> means the event <em>never</em> happens (impossible).</li>
+<li><strong>1</strong> means the event <em>always</em> happens (certain).</li>
+<li><strong>0.5</strong> means the event happens <em>half the time</em>.</li>
+<li>Values in between reflect partial likelihood.</li>
+</ul>
+<p><strong>Conventions:</strong></p>
+<ul>
+<li>Written as $P(\text{event})$ or $P(A)$.</li>
+<li>Can be written as a decimal ($0.25$), a fraction ($\frac{1}{4}$), or a percentage ($25\%$). They're all the same thing.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> The probability of rolling a 6 on a fair die is $\frac{1}{6} \approx 0.1667 \approx 16.67\%$. The probability the sun rises tomorrow is (essentially) 1. The probability you roll a 7 with one die is 0.</p>
+</blockquote>
+<hr />
+<h2>1.2 Random Experiments</h2>
+<p>A <strong>random experiment</strong> is any process that:</p>
+<ol>
+<li>Can be repeated (at least in principle),</li>
+<li>Has a well-defined set of possible outcomes,</li>
+<li>The outcome is not known in advance — it's uncertain.</li>
+</ol>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>Flipping a coin.</li>
+<li>Rolling a die.</li>
+<li>Drawing a card from a shuffled deck.</li>
+<li>Measuring the time until the next bus arrives.</li>
+<li>Checking tomorrow's weather.</li>
+</ul>
+<p>Notice: you don't know the result ahead of time, but you <em>do</em> know the list of possible results. That list is the sample space.</p>
+<hr />
+<h2>1.3 Outcomes</h2>
+<p>An <strong>outcome</strong> is a single possible result of a random experiment. Each run of the experiment produces exactly one outcome.</p>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>Flipping a coin → outcomes: Heads (H), Tails (T).</li>
+<li>Rolling a die → outcomes: 1, 2, 3, 4, 5, 6.</li>
+<li>Rolling two dice → outcomes are ordered pairs like $(1,1), (1,2), \ldots, (6,6)$.</li>
+</ul>
+<hr />
+<h2>1.4 Sample Space</h2>
+<p>The <strong>sample space</strong>, written $\Omega$ (capital Greek &quot;omega&quot;), is the <em>set of all possible outcomes</em> of a random experiment.</p>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>Coin flip: $\Omega = \{H, T\}$</li>
+<li>One die: $\Omega = \{1, 2, 3, 4, 5, 6\}$</li>
+<li>Two dice: $\Omega = \{(1,1), (1,2), \ldots, (6,6)\}$ — 36 outcomes.</li>
+<li>A &quot;spin the wheel where you can land anywhere on a circle&quot;: $\Omega$ is infinite (all real angles between $0$ and $360^\circ$).</li>
+</ul>
+<blockquote>
+<p><strong>Key fact for beginners:</strong> The total probability of <em>all</em> outcomes together is always 1. Something must happen.</p>
+</blockquote>
+<hr />
+<h2>1.5 Events</h2>
+<p>An <strong>event</strong> is a subset of the sample space — a collection of outcomes you care about. We usually denote events with capital letters: $A$, $B$, $C$.</p>
+<ul>
+<li><strong>Simple event:</strong> a single outcome (e.g., &quot;roll a 3&quot;).</li>
+<li><strong>Compound event:</strong> two or more outcomes (e.g., &quot;roll an even number&quot; = $\{2,4,6\}$).</li>
+</ul>
+<p><strong>Examples (rolling one die, $\Omega = \{1,2,3,4,5,6\}$):</strong></p>
+<ul>
+<li>$A$ = &quot;roll an even number&quot; = $\{2, 4, 6\}$</li>
+<li>$B$ = &quot;roll a number bigger than 4&quot; = $\{5, 6\}$</li>
+<li>$C$ = &quot;roll a 3&quot; = $\{3\}$</li>
+</ul>
+<p>The <strong>probability of an event</strong> $P(A)$ is the chance that the outcome lands <em>inside</em> that set. Since outcomes are mutually exclusive and cover everything, you can think of it as &quot;adding up the probabilities of the outcomes in $A$.&quot;</p>
+<blockquote>
+<p><strong>Example.</strong> For a fair die, $P(\text{even}) = P(\{2,4,6\}) = \frac{1}{6} + \frac{1}{6} + \frac{1}{6} = \frac{1}{2}$.</p>
+</blockquote>
+<hr />
+<h2>1.6 Classical Probability (Equally Likely Outcomes)</h2>
+<p>When every outcome in a <em>finite</em> sample space is equally likely, the classical definition applies:</p>
+<p>$$P(A) = \frac{\text{number of outcomes in } A}{\text{total number of outcomes}} = \frac{|A|}{|\Omega|}$$</p>
+<blockquote>
+<p><strong>Example 1.</strong> A fair die: $P(\text{even}) = \frac{3}{6} = \frac{1}{2}$.</p>
+<p><strong>Example 2.</strong> Drawing one card from a 52-card deck: $P(\text{ace}) = \frac{4}{52} = \frac{1}{13}$.</p>
+<p><strong>Example 3.</strong> Two coins: $\Omega = \{HH, HT, TH, TT\}$, so $P(\text{at least one head}) = \frac{3}{4}$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Warning:</strong> Classical probability only works when outcomes are equally likely. You cannot say &quot;the chance of winning the lottery is 1/2 because you either win or you don't&quot; — those two outcomes are not equally likely!</p>
+</blockquote>
+<hr />
+<h2>1.7 Three Interpretations of Probability</h2>
+<p>There are three main ways people interpret what a probability <em>means</em>.</p>
+<h3>(a) Classical / Logical interpretation</h3>
+<p>Probability follows from symmetry and counting. A fair die has 6 symmetric faces, so each face gets $\frac{1}{6}$. No repeated experiments needed.</p>
+<h3>(b) Frequentist interpretation</h3>
+<p>Probability is the <em>long-run relative frequency</em>. If you repeat the experiment $n$ times and the event happens $n_A$ times, then:</p>
+<p>$$P(A) = \lim_{n \to \infty} \frac{n_A}{n}$$</p>
+<p>In practice you never reach infinity, but with many trials the fraction stabilizes.</p>
+<blockquote>
+<p><strong>Example.</strong> Flip a coin 10,000 times. You'll get close to 5,000 heads. The frequentist says: the probability of heads <em>is</em> this long-run frequency.</p>
+</blockquote>
+<h3>(c) Bayesian / subjective interpretation</h3>
+<p>Probability is a <em>degree of belief</em> — how confident <em>you</em> are, updated by evidence. Different people can legitimately have different probabilities for the same event.</p>
+<blockquote>
+<p><strong>Example.</strong> &quot;The probability that this drug works&quot; — before trials, a scientist might say 50%; after good trial data, 90%. It's not a repeatable experiment; it's a belief updated with evidence.</p>
+</blockquote>
+<p><strong>For most of this course, we use the mathematical axioms that all three interpretations share.</strong> The rules of probability (next section) are the same no matter which interpretation you prefer.</p>
+<hr />
+<h2>1.8 The Axioms of Probability (Kolmogorov's Axioms)</h2>
+<p>In 1933, Andrey Kolmogorov laid down three rules that <em>any</em> probability function must satisfy. Everything else in probability is derived from these.</p>
+<p>Let $\Omega$ be the sample space and $P$ assign a number to each event.</p>
+<ol>
+<li><strong>Non-negativity:</strong> For every event $A$,
+$$P(A) \geq 0$$</li>
+<li><strong>Normalization:</strong> The whole sample space has probability 1,
+$$P(\Omega) = 1$$</li>
+<li><strong>Countable additivity:</strong> If $A_1, A_2, A_3, \ldots$ are pairwise disjoint events (no two overlap), then
+$$P(A_1 \cup A_2 \cup A_3 \cup \cdots) = \sum_{i=1}^{\infty} P(A_i)$$</li>
+</ol>
+<p>These three axioms are enough to prove <em>every</em> rule below.</p>
+<blockquote>
+<p><strong>Why countable additivity matters:</strong> It's the bridge from finite to infinite. For a fair die, $P(\Omega) = P(\{1\}\cup\{2\}\cup\cdots\cup\{6\}) = 6 \cdot \frac{1}{6} = 1$. For infinite spaces (e.g., &quot;how many coin flips until heads?&quot;), this axiom is what makes sums over infinitely many events well-defined.</p>
+</blockquote>
+<hr />
+<h2>1.9 The Complement Rule</h2>
+<p>The <strong>complement</strong> of an event $A$, written $A^c$, is &quot;everything that is <em>not</em> $A$.&quot;</p>
+<p>$$\boxed{P(A^c) = 1 - P(A)}$$</p>
+<blockquote>
+<p><strong>Why?</strong> $A$ and $A^c$ are disjoint and together cover $\Omega$, so $P(A) + P(A^c) = P(\Omega) = 1$.</p>
+</blockquote>
+<p><strong>Why it's useful:</strong> Sometimes it's easier to compute the probability of &quot;not happening&quot; than &quot;happening.&quot;</p>
+<blockquote>
+<p><strong>Example.</strong> In a group of 30 people, what is the probability that at least two share a birthday? (This is the Birthday Problem, Module 2.) Directly counting &quot;at least two&quot; is messy. Instead compute the complement: &quot;all 30 have distinct birthdays.&quot; The answer ends up ≈ 0.706 for &quot;at least two share,&quot; so its complement ≈ 0.294.</p>
+</blockquote>
+<hr />
+<h2>1.10 Mutually Exclusive Events</h2>
+<p>Two events $A$ and $B$ are <strong>mutually exclusive</strong> (disjoint) if they cannot both happen at the same time: they share no outcomes, $A \cap B = \emptyset$.</p>
+<blockquote>
+<p><strong>Example.</strong> Rolling one die: $A$ = &quot;roll a 1&quot;, $B$ = &quot;roll a 6&quot;. You can't roll both. Mutually exclusive.</p>
+<p><strong>Non-example:</strong> $A$ = &quot;roll an even number&quot;, $B$ = &quot;roll a 6&quot;. Both can happen together — not mutually exclusive.</p>
+</blockquote>
+<p><strong>For mutually exclusive events, the addition rule is simple:</strong></p>
+<p>$$P(A \cup B) = P(A) + P(B)$$</p>
+<hr />
+<h2>1.11 The Addition Rule (General)</h2>
+<p>For <em>any</em> two events $A$ and $B$:</p>
+<p>$$\boxed{P(A \cup B) = P(A) + P(B) - P(A \cap B)}$$</p>
+<p>The $-$ subtracts the overlap so you don't count the common outcomes twice. If $A$ and $B$ are mutually exclusive, $P(A \cap B) = 0$, giving the simpler version above.</p>
+<blockquote>
+<p><strong>Example.</strong> From a 52-card deck, draw one card.</p>
+<ul>
+<li>$A$ = &quot;the card is a heart&quot; → $P(A) = 13/52$</li>
+<li>$B$ = &quot;the card is a face card (J, Q, K)&quot; → $P(B) = 12/52$</li>
+<li>$A \cap B$ = &quot;heart face card&quot; → $P(A \cap B) = 3/52$</li>
+</ul>
+<p>$$P(\text{heart or face card}) = \frac{13}{52} + \frac{12}{52} - \frac{3}{52} = \frac{22}{52} = \frac{11}{26}$$</p>
+</blockquote>
+<hr />
+<h2>1.12 Exhaustive Events</h2>
+<p>A collection of events is <strong>exhaustive</strong> if together they cover the whole sample space — at least one of them <em>must</em> happen.</p>
+<p>$$A_1 \cup A_2 \cup \cdots \cup A_n = \Omega$$</p>
+<p><strong>Example:</strong> For one die, the events $\{\text{even}\}$ and $\{\text{odd}\}$ are exhaustive (and also mutually exclusive). So are $\{\leq 2\}, \{3,4\}, \{5,6\}$.</p>
+<ul>
+<li>If events are exhaustive and mutually exclusive, they form a <strong>partition</strong> of $\Omega$, and their probabilities sum to 1:
+$$P(A_1) + P(A_2) + \cdots + P(A_n) = 1$$</li>
+<li>Partitions are the workhorse behind the <em>Law of Total Probability</em> (Module 3).</li>
+</ul>
+<hr />
+<h2>1.13 Venn Diagrams</h2>
+<p>A <strong>Venn diagram</strong> is a picture of events as regions. The sample space $\Omega$ is a rectangle; events are circles/ovals inside it.</p>
+<pre><code>        ┌─────────────────────────┐
+        │    Ω (sample space)     │
+        │     ┌────┐              │
+        │     │ A  │   ┌───┐      │
+        │     │    │   │ B │      │
+        │     └────┘   └───┘      │
+        └─────────────────────────┘
+</code></pre>
+<ul>
+<li><strong>Inside circle $A$</strong> = outcomes in $A$.</li>
+<li><strong>Overlap</strong> = $A \cap B$ (outcomes in both).</li>
+<li><strong>Union</strong> $A \cup B$ = all shaded area in either circle.</li>
+<li><strong>Complement</strong> $A^c$ = everything outside circle $A$.</li>
+</ul>
+<p>Venn diagrams turn set operations into pictures, which makes the addition rule and De Morgan's laws intuitive.</p>
+<p><strong>De Morgan's Laws</strong> (worth memorizing):</p>
+<p>$$(A \cup B)^c = A^c \cap B^c \qquad (A \cap B)^c = A^c \cup B^c$$</p>
+<blockquote>
+<p><strong>In words:</strong> &quot;Not (A or B)&quot; means &quot;not A and not B.&quot; &quot;Not (both A and B)&quot; means &quot;not A or not B.&quot; These become crucial in Module 3 (diagnostic testing, system reliability).</p>
+</blockquote>
+<hr />
+<h2>1.14 Odds</h2>
+<p><strong>Odds</strong> are an alternative way to express chance, especially common in gambling and medicine.</p>
+<ul>
+<li><strong>Odds in favor</strong> of event $A$:
+$$\text{Odds}(A) = \frac{P(A)}{1 - P(A)} = \frac{P(A)}{P(A^c)}$$</li>
+<li>Often written as a ratio: odds $a:b$ means $P(A) = \frac{a}{a+b}$.</li>
+</ul>
+<blockquote>
+<p><strong>Example 1.</strong> A horse wins with probability $\frac{1}{4}$. Odds in favor = $\frac{1/4}{3/4} = \frac{1}{3}$, written &quot;1:3 against&quot; or &quot;3:1 against&quot; depending on convention.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 2.</strong> Bookmakers quote &quot;2:1 against&quot; meaning they think the chance is $\frac{1}{3}$. Betting odds and probabilities convert as:
+$$P(A) = \frac{\text{odds in favor}}{1 + \text{odds in favor}}$$</p>
+</blockquote>
+<p><strong>Why it matters:</strong> In medicine, &quot;odds&quot; appear in <em>odds ratios</em> (Module 13). In gambling, odds convert directly to payouts.</p>
+<hr />
+<h2>1.15 Equally Likely Outcomes</h2>
+<p>An outcome set is <strong>equally likely</strong> when each outcome has the same probability. This is the assumption that powers classical probability and most of Module 2.</p>
+<ul>
+<li>If there are $n$ equally likely outcomes, each has probability $\frac{1}{n}$.</li>
+<li>$P(A) = \frac{|A|}{n}$.</li>
+</ul>
+<p><strong>Where it comes from:</strong> symmetry (a fair die), design (a fair lottery), or convenience (a reasonable model). Be careful — assuming equally likely when it isn't true is a classic mistake.</p>
+<blockquote>
+<p><strong>Example.</strong> Pick a random day of the week. If uniform (equal), $P(\text{weekend}) = \frac{2}{7}$.</p>
+<p><strong>Trap:</strong> &quot;It either rains or it doesn't, so $P(\text{rain}) = 1/2$.&quot; Wrong — those outcomes are not equally likely.</p>
+</blockquote>
+<hr />
+<h2>1.16 The Language of Sets — Quick Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sample space</td>
+<td>$\Omega$</td>
+<td>Set of all possible outcomes</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>$\omega$</td>
+<td>A single possible result</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>$A$</td>
+<td>A subset of $\Omega$</td>
+</tr>
+<tr>
+<td>Complement</td>
+<td>$A^c$</td>
+<td>Not $A$</td>
+</tr>
+<tr>
+<td>Union</td>
+<td>$A \cup B$</td>
+<td>$A$ or $B$ (or both)</td>
+</tr>
+<tr>
+<td>Intersection</td>
+<td>$A \cap B$</td>
+<td>$A$ and $B$</td>
+</tr>
+<tr>
+<td>Empty set</td>
+<td>$\emptyset$</td>
+<td>The impossible event</td>
+</tr>
+<tr>
+<td>Subset</td>
+<td>$A \subseteq B$</td>
+<td>Every outcome of $A$ is in $B$</td>
+</tr>
+<tr>
+<td>Disjoint</td>
+<td>$A \cap B = \emptyset$</td>
+<td>Mutually exclusive</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1.17 Worked Examples (Do these yourself)</h2>
+<p><strong>Example A.</strong> Roll two fair dice. What is $P(\text{sum} = 7)$?</p>
+<ul>
+<li>$\Omega$ has $36$ equally likely outcomes.</li>
+<li>Pairs summing to 7: $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$ — 6 outcomes.</li>
+<li>$P(\text{sum}=7) = \frac{6}{36} = \frac{1}{6}$.</li>
+</ul>
+<p><strong>Example B.</strong> A fair coin is flipped 3 times. Find $P(\text{at least two heads})$.</p>
+<ul>
+<li>$\Omega$ has $8$ equally likely outcomes.</li>
+<li>Favorable: HHH, HHT, HTH, THH → 4 outcomes.</li>
+<li>$P = \frac{4}{8} = \frac{1}{2}$.</li>
+<li><em>Check with complement:</em> not(at least two heads) = at most one head = TTT, TTH, THT, HTT → 4 outcomes, so $1 - \frac{4}{8} = \frac{1}{2}$. ✓</li>
+</ul>
+<p><strong>Example C.</strong> $P(A) = 0.4$, $P(B) = 0.5$, $P(A \cap B) = 0.1$. Find $P(A \cup B)$.</p>
+<ul>
+<li>$P(A \cup B) = 0.4 + 0.5 - 0.1 = 0.8$.</li>
+</ul>
+<p><strong>Example D.</strong> The probability it rains is 0.3, and the probability the power goes out is 0.05 (independently of rain). Find $P(\text{rain or blackout})$.</p>
+<ul>
+<li>Assuming independence (Module 3): $P(\text{both}) = 0.3 \times 0.05 = 0.015$.</li>
+<li>$P(\text{rain or blackout}) = 0.3 + 0.05 - 0.015 = 0.335$.</li>
+</ul>
+<hr />
+<h2>1.18 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Assuming equally likely without justification</strong> (&quot;win or lose ⇒ 50%&quot;).</li>
+<li><strong>Adding probabilities of events that overlap</strong> (forgetting the $-$ $P(A\cap B)$ term).</li>
+<li><strong>Believing complement is $A \cap B^c$</strong> — no, $A^c$ is everything not in $A$.</li>
+<li><strong>Thinking probability must be a fraction</strong> — decimals and percents are fine, just keep them in $[0,1]$.</li>
+<li><strong>Forgetting $P(\Omega) = 1$</strong> — the single most useful sanity check.</li>
+</ol>
+<hr />
+<h2>1.19 Key Takeaways</h2>
+<ul>
+<li>Probability is a number in $[0,1]$ measuring likelihood.</li>
+<li>Every experiment has a sample space; events are subsets of it.</li>
+<li>Classical probability = favorable outcomes / total outcomes, <em>only when equally likely</em>.</li>
+<li>Three interpretations: classical, frequentist, Bayesian (subjective). All share the same math.</li>
+<li>Kolmogorov's 3 axioms ($\geq 0$, total 1, countable additivity) generate all the rules.</li>
+<li>Addition rule: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.</li>
+<li>Complement rule: $P(A^c) = 1 - P(A)$.</li>
+<li>Use Venn diagrams to visualize; use odds when the problem mentions them.</li>
+</ul>
+<p><strong>Next:</strong> Module 2 — Counting and Combinatorics, where we learn to count outcomes systematically.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

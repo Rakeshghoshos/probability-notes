@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 02: Counting And Combinatorics</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 02: Counting And Combinatorics</span><span class="spacer"></span><a href="../modules/01-foundations-of-probability.html">&larr; Prev</a><a href="../modules/03-conditional-probability-and-independence.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 2: Counting and Combinatorics</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> Probability often reduces to counting: &quot;how many favorable outcomes?&quot; and &quot;how many total outcomes?&quot; This module gives you a toolbox of counting methods. Master these and half of probability problems become arithmetic.</p>
+</blockquote>
+<hr />
+<h2>2.1 The Fundamental Counting Principle (Multiplication Principle)</h2>
+<p>If a process has $n_1$ ways to do step 1, $n_2$ ways to do step 2, ..., $n_k$ ways to do step $k$ (and choices are independent), then the total number of outcomes is:</p>
+<p>$$\boxed{n_1 \times n_2 \times \cdots \times n_k}$$</p>
+<blockquote>
+<p><strong>Example 1.</strong> A restaurant has 4 appetizers, 7 mains, and 3 desserts. Number of full meals = $4 \times 7 \times 3 = 84$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 2.</strong> A password is 2 letters followed by 3 digits. Number of passwords (letters/digits reusable) = $26 \times 26 \times 10 \times 10 \times 10 = 676{,}000$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 3.</strong> Coin flipped 10 times → $2^{10} = 1024$ possible sequences of heads/tails.</p>
+</blockquote>
+<p><strong>Watch out:</strong> This counts <em>ordered</em> results and allows whatever repetition the problem allows.</p>
+<hr />
+<h2>2.2 Sampling: With or Without Replacement, Ordered or Not</h2>
+<p>The four fundamental sampling situations drive almost everything in this module.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ordered (sequence)</th>
+<th>Unordered (set)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>With replacement</strong></td>
+<td>$n^k$</td>
+<td>$\binom{n+k-1}{k}$ (stars &amp; bars)</td>
+</tr>
+<tr>
+<td><strong>Without replacement</strong></td>
+<td>$\frac{n!}{(n-k)!} = {}_nP_k$</td>
+<td>$\binom{n}{k}$</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example setup:</strong> choose $k$ items from a pool of $n$ distinct items.</p>
+<ul>
+<li><strong>Ordered, with replacement:</strong> e.g., lock combinations, passwords. Count = $n^k$.</li>
+<li><strong>Ordered, without replacement:</strong> e.g., first/second/third place medals. Count = $n(n-1)\cdots(n-k+1)$.</li>
+<li><strong>Unordered, without replacement:</strong> e.g., a hand of cards. Count = $\binom{n}{k}$.</li>
+<li><strong>Unordered, with replacement:</strong> e.g., choosing 3 flavors where repeats allowed. Count = $\binom{n+k-1}{k}$.</li>
+</ul>
+<p>Keep this table as your compass.</p>
+<hr />
+<h2>2.3 Permutations (Ordered, Without Repetition)</h2>
+<p>A <strong>permutation</strong> is an arrangement of objects where <strong>order matters</strong>.</p>
+<ul>
+<li><strong>Permutation of all $n$ objects:</strong> $n! = n \times (n-1) \times \cdots \times 1$.</li>
+<li><strong>Permutation of $k$ objects chosen from $n$:</strong></li>
+</ul>
+<p>$${}_nP_k = \frac{n!}{(n-k)!} = n(n-1)\cdots(n-k+1)$$</p>
+<blockquote>
+<p><strong>Example 1.</strong> 5 people in a line: $5! = 120$ orderings.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 2.</strong> First, second, third place among 10 runners: ${}_{10}P_3 = 10 \times 9 \times 8 = 720$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 3.</strong> Number of distinct orderings of the letters of &quot;MATH&quot;: $4! = 24$.</p>
+</blockquote>
+<p><strong>Permutations with repeated items:</strong> If some items are identical, divide out the duplicates. The number of distinct arrangements of $n$ items where item type $i$ appears $n_i$ times (with $n_1+\cdots+n_r = n$) is:</p>
+<p>$$\frac{n!}{n_1!\, n_2! \cdots n_r!}$$</p>
+<blockquote>
+<p><strong>Example.</strong> Letters of &quot;MISSISSIPPI&quot;: M×1, I×4, S×4, P×2 → $\frac{11!}{1!\,4!\,4!\,2!} = 34{,}650$ distinct arrangements.</p>
+</blockquote>
+<hr />
+<h2>2.4 Combinations (Unordered, Without Repetition)</h2>
+<p>A <strong>combination</strong> is a selection where <strong>order does not matter</strong>. Choosing $k$ items from $n$ distinct items:</p>
+<p>$$\binom{n}{k} = \frac{n!}{k!(n-k)!}$$</p>
+<p>Read as &quot;$n$ choose $k$.&quot; Also written $C(n,k)$ or ${}_nC_k$.</p>
+<blockquote>
+<p><strong>Example 1.</strong> A 5-card poker hand from 52 cards: $\binom{52}{5} = 2{,}598{,}960$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 2.</strong> Choosing 3 members for a committee from 10 people: $\binom{10}{3} = 120$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 3.</strong> The number of distinct subsets of size $k$ of an $n$-element set.</p>
+</blockquote>
+<p><strong>Key identities:</strong></p>
+<ul>
+<li>$\binom{n}{k} = \binom{n}{n-k}$ (choosing who's in = choosing who's out).</li>
+<li>$\binom{n}{0} = \binom{n}{n} = 1$.</li>
+<li><strong>Pascal's rule:</strong> $\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$.</li>
+</ul>
+<hr />
+<h2>2.5 Binomial Coefficients</h2>
+<p>The number $\binom{n}{k}$ is called a <strong>binomial coefficient</strong> because it appears in the binomial expansion:</p>
+<p>$$(x + y)^n = \sum_{k=0}^{n} \binom{n}{k} x^k y^{n-k}$$</p>
+<blockquote>
+<p><strong>Example.</strong> $(x+y)^3 = x^3 + 3x^2 y + 3x y^2 + y^3$. Coefficients are $\binom{3}{0}, \binom{3}{1}, \binom{3}{2}, \binom{3}{3} = 1,3,3,1$.</p>
+</blockquote>
+<p>These coefficients count the number of sequences with exactly $k$ successes in $n$ trials — the engine behind the binomial distribution (Module 4).</p>
+<p><strong>Pascal's triangle:</strong> rows of binomial coefficients, each entry the sum of the two above.</p>
+<pre><code>      1
+     1 1
+    1 2 1
+   1 3 3 1
+  1 4 6 4 1
+</code></pre>
+<p><strong>Sum identity:</strong> $\sum_{k=0}^n \binom{n}{k} = 2^n$ (number of all subsets of an $n$-element set).</p>
+<hr />
+<h2>2.6 Multinomial Coefficients</h2>
+<p>If you partition $n$ distinct objects into $r$ labeled groups of sizes $n_1, \ldots, n_r$, the number of ways is:</p>
+<p>$$\frac{n!}{n_1! \, n_2! \cdots n_r!}$$</p>
+<p>This is also the coefficient of $x_1^{n_1} x_2^{n_2} \cdots x_r^{n_r}$ in $(x_1 + x_2 + \cdots + x_r)^n$.</p>
+<blockquote>
+<p><strong>Example.</strong> Deal 13 cards each to 4 bridge players: $\frac{52!}{13!\,13!\,13!\,13!} \approx 5.36 \times 10^{28}$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example.</strong> Number of arrangements of A,A,A,B,B,C: $\frac{6!}{3!\,2!\,1!} = 60$.</p>
+</blockquote>
+<hr />
+<h2>2.7 Stars and Bars (Unordered, With Replacement)</h2>
+<p>Distribute $k$ identical objects into $n$ distinct bins. Count:</p>
+<p>$$\binom{k + n - 1}{n - 1} = \binom{k+n-1}{k}$$</p>
+<p><strong>Idea:</strong> Represent $k$ objects as $k$ stars <code>*</code> and $n$ bins as $n-1$ bars <code>|</code>. Any arrangement of stars and bars is a valid distribution.</p>
+<blockquote>
+<p><strong>Example 1.</strong> 5 identical cookies into 3 jars: $\binom{5+3-1}{3-1} = \binom{7}{2} = 21$ ways.</p>
+<p>E.g., <code>**|***|</code> = 2 cookies in jar 1, 3 in jar 2, 0 in jar 3.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 2.</strong> Number of solutions to $x_1 + x_2 + x_3 + x_4 = 10$ with $x_i \geq 0$ integers: $\binom{10+4-1}{4-1} = \binom{13}{3} = 286$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 3.</strong> Solutions with $x_i \geq 1$: first give each bin 1, then distribute the remaining $k-n$: $\binom{k-1}{n-1}$. For $x_1+x_2+x_3 = 8$, $x_i \geq 1$: $\binom{7}{2} = 21$.</p>
+</blockquote>
+<hr />
+<h2>2.8 The Inclusion–Exclusion Principle</h2>
+<p>To count elements in a union of sets, add sizes, subtract overlaps, add back triple overlaps, etc.:</p>
+<p><strong>Two sets:</strong>
+$$|A \cup B| = |A| + |B| - |A \cap B|$$</p>
+<p><strong>Three sets:</strong>
+$$|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|$$</p>
+<p><strong>General (n sets):</strong> alternate signs, with $(-1)^{k+1}$ in front of each $k$-way intersection sum.</p>
+<blockquote>
+<p><strong>Example.</strong> In a class of 30: 18 play football, 15 play basketball, 10 play both. How many play at least one? $18 + 15 - 10 = 23$. How many play neither? $30 - 23 = 7$.</p>
+</blockquote>
+<hr />
+<h2>2.9 Derangements</h2>
+<p>A <strong>derangement</strong> is a permutation in which <em>no element stays in its original position</em>. The number of derangements of $n$ items is:</p>
+<p>$$D_n = n! \sum_{k=0}^{n} \frac{(-1)^k}{k!}$$</p>
+<p><strong>Values:</strong> $D_1 = 0$, $D_2 = 1$, $D_3 = 2$, $D_4 = 9$, $D_5 = 44$.</p>
+<blockquote>
+<p><strong>Example.</strong> 5 people each bring a hat; hats are returned randomly. The probability <em>no one</em> gets their own hat is $\frac{D_5}{5!} = \frac{44}{120} \approx 0.367$. Notice $D_n/n! \to e^{-1} \approx 0.3679$ as $n \to \infty$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example (small).</strong> Arrange the letters 1,2,3 so no number is in its natural slot: only 231 and 312 → $D_3 = 2$.</p>
+</blockquote>
+<hr />
+<h2>2.10 Occupancy Problems</h2>
+<p>Count the ways to put $k$ balls into $n$ boxes. The answer depends on whether balls/boxes are distinguishable:</p>
+<table>
+<thead>
+<tr>
+<th>Balls</th>
+<th>Boxes</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distinct</td>
+<td>Distinct</td>
+<td>$n^k$</td>
+</tr>
+<tr>
+<td>Identical</td>
+<td>Distinct</td>
+<td>$\binom{k+n-1}{n-1}$ (stars &amp; bars)</td>
+</tr>
+<tr>
+<td>Distinct</td>
+<td>Identical</td>
+<td>Stirling number $\left\{ {k \atop m} \right\}$ summed over $m$</td>
+</tr>
+<tr>
+<td>Identical</td>
+<td>Identical</td>
+<td>partition number $p(k)$</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Example.</strong> 3 distinct balls into 2 distinct boxes: $2^3 = 8$ placements.</p>
+<p>3 identical balls into 2 distinct boxes: $\binom{3+2-1}{2-1} = 4$ ways (0+3, 1+2, 2+1, 3+0).</p>
+</blockquote>
+<hr />
+<h2>2.11 The Birthday Problem</h2>
+<p>In a room of $n$ people, what's the probability that at least two share a birthday (ignoring Feb 29, assuming 365 equally likely days)?</p>
+<p><strong>Complement trick:</strong> compute $P(\text{all distinct})$:</p>
+<p>$$P(\text{all distinct}) = \frac{365}{365} \cdot \frac{364}{365} \cdot \frac{363}{365} \cdots \frac{365 - n + 1}{365}$$</p>
+<p>$$P(\text{at least two share}) = 1 - \frac{{}_{365}P_n}{365^n}$$</p>
+<table>
+<thead>
+<tr>
+<th>$n$</th>
+<th>10</th>
+<th>20</th>
+<th>23</th>
+<th>30</th>
+<th>50</th>
+<th>70</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$P$</td>
+<td>0.117</td>
+<td>0.411</td>
+<td><strong>0.507</strong></td>
+<td>0.706</td>
+<td>0.970</td>
+<td>0.999</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Shocking fact:</strong> with just 23 people, it's already better than 50/50. The intuition fails because it's not &quot;someone shares <em>your</em> birthday&quot; (that only needs 253 to reach 50%), it's &quot;any pair among everyone.&quot;</p>
+</blockquote>
+<hr />
+<h2>2.12 The Matching Problem</h2>
+<p>A deck of $n$ pairs (or $n$ cards and $n$ envelopes) is randomly permuted. What's the probability that <strong>at least one</strong> item matches its pair?</p>
+<p>Each matching event $A_i$ = &quot;item $i$ is in its correct position.&quot; Inclusion–exclusion gives:</p>
+<p>$$P(\text{at least one match}) = \sum_{k=1}^{n} (-1)^{k+1} \frac{1}{k!} = 1 - \frac{1}{2!} + \frac{1}{3!} - \frac{1}{4!} + \cdots$$</p>
+<p>As $n \to \infty$ this approaches $1 - e^{-1} \approx 0.632$.</p>
+<blockquote>
+<p><strong>Example.</strong> A secretary randomly stuffs 3 letters into 3 envelopes. $P(\text{at least one correct}) = 1 - \frac{1}{2} + \frac{1}{6} = \frac{2}{3}$. Equivalently, $1 - \frac{D_3}{3!} = 1 - \frac{2}{6} = \frac{2}{3}$.</p>
+</blockquote>
+<hr />
+<h2>2.13 The Coupon Collector Problem</h2>
+<p>There are $n$ distinct coupon types, each equally likely per box. How many boxes until you collect all $n$?</p>
+<p><strong>Key insight:</strong> Let $T$ be the number of boxes needed. After collecting $k-1$ types, the expected boxes to get a <em>new</em> type is $\frac{n}{n-(k-1)}$ (geometric with success probability $\frac{n-k+1}{n}$). By linearity of expectation:</p>
+<p>$$E[T] = n\left(1 + \frac{1}{2} + \frac{1}{3} + \cdots + \frac{1}{n}\right) = n H_n \approx n \ln n + \gamma n$$</p>
+<p>where $H_n$ is the harmonic number and $\gamma \approx 0.577$ is the Euler–Mascheroni constant.</p>
+<blockquote>
+<p><strong>Example.</strong> Collect all 6 faces of a die: $E[T] = 6(1 + \tfrac12 + \tfrac13 + \tfrac14 + \tfrac15 + \tfrac16) = 14.7$ rolls.</p>
+<p>Collect all 100 trading cards: $E[T] \approx 100(\ln 100 + 0.577) \approx 518$ boxes. This is why &quot;collect all 100&quot; is so hard!</p>
+</blockquote>
+<hr />
+<h2>2.14 Sampling Without Replacement vs With Replacement — Probabilities</h2>
+<p>These counting tools directly give probabilities.</p>
+<blockquote>
+<p><strong>Example 1.</strong> Probability of drawing 2 aces when drawing 2 cards without replacement:
+$$P = \frac{\binom{4}{2}}{\binom{52}{2}} = \frac{6}{1326} = \frac{1}{221}$$</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 2.</strong> Probability of drawing 2 aces with replacement (order ignored or not):
+$$P(\text{both aces}) = \left(\frac{4}{52}\right)^2 = \frac{1}{169}$$</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 3.</strong> Poker: probability of &quot;four of a kind.&quot;</p>
+<ul>
+<li>Choose the rank: 13 ways. Choose which 4 suits: 1 way. Choose the 5th card: 48 ways.</li>
+<li>$P = \frac{13 \times 48}{\binom{52}{5}} = \frac{624}{2{,}598{,}960} \approx 0.00024$.</li>
+</ul>
+</blockquote>
+<hr />
+<h2>2.15 When to Use Which Method — Decision Checklist</h2>
+<p>Ask yourself in order:</p>
+<ol>
+<li><strong>Does order matter?</strong>
+<ul>
+<li>Yes → permutation-style ($n^k$ if with replacement, ${}_nP_k$ if without).</li>
+<li>No → combination-style ($\binom{n}{k}$ without replacement, stars &amp; bars with replacement).</li>
+</ul>
+</li>
+<li><strong>Are objects distinguishable?</strong>
+<ul>
+<li>Identical objects + distinct boxes → stars &amp; bars.</li>
+</ul>
+</li>
+<li><strong>Do we allow repetition?</strong>
+<ul>
+<li>Replacement ↔ repetition allowed.</li>
+</ul>
+</li>
+<li><strong>Are there &quot;at least&quot; conditions?</strong> → Use complement or inclusion–exclusion.</li>
+<li><strong>Counting all outcomes or favorable only?</strong> → Compute both, then divide.</li>
+</ol>
+<hr />
+<h2>2.16 Worked Problems</h2>
+<p><strong>Problem 1.</strong> How many 4-letter &quot;words&quot; can be formed from the letters of &quot;PROBABILITY&quot;? (Standard version: treat letters as distinct positions.)</p>
+<ul>
+<li>First, the letters: P,R,O,B,A,B,I,L,I,T,Y with duplicates B×2, I×2. Total arrangements of the 11 letters: $\frac{11!}{2!\,2!} = 9{,}979{,}200$. For 4-letter words, use casework or multinomial machinery — a classic exercise.</li>
+</ul>
+<p><strong>Problem 2.</strong> A committee of 3 men and 2 women from 6 men and 5 women.</p>
+<ul>
+<li>$\binom{6}{3} \cdot \binom{5}{2} = 20 \times 10 = 200$ committees.</li>
+</ul>
+<p><strong>Problem 3.</strong> In a hand of 5 cards, $P(\text{flush — all same suit})$.</p>
+<ul>
+<li>Choose suit (4), choose 5 of 13: $\frac{4\binom{13}{5}}{\binom{52}{5}} = \frac{5148}{2{,}598{,}960} \approx 0.00198$.</li>
+</ul>
+<p><strong>Problem 4.</strong> Arrangements of &quot;TALLAHASSEE&quot; (A×3, L×2, S×2, E×2, T, H):</p>
+<ul>
+<li>$\frac{11!}{3!\,2!\,2!\,2!} = 831{,}600$.</li>
+</ul>
+<p><strong>Problem 5.</strong> How many 6-digit PINs have at least one repeated digit?</p>
+<ul>
+<li>Total: $10^6$. All distinct: ${}_{10}P_6 = 151{,}200$. Answer: $10^6 - 151{,}200 = 848{,}800$.</li>
+</ul>
+<hr />
+<h2>2.17 Key Takeaways</h2>
+<ul>
+<li>Multiplication principle is the foundation of all counting.</li>
+<li>Four sampling regimes: ordered/unordered × with/without replacement.</li>
+<li>Permutations: order matters → $\frac{n!}{(n-k)!}$ (or $n!$ for all).</li>
+<li>Combinations: order doesn't matter → $\binom{n}{k}$.</li>
+<li>Repetition allowed + order doesn't matter → stars &amp; bars: $\binom{n+k-1}{n-1}$.</li>
+<li>Multinomial coefficients handle multiple identical groups.</li>
+<li>Inclusion–exclusion counts unions of overlapping sets.</li>
+<li>Derangements, birthday, matching, and coupon collector are the four famous problems — memorize their structure.</li>
+<li><strong>Linearity of expectation</strong> (Module 4) makes the coupon collector easy once you know it.</li>
+</ul>
+<p><strong>Next:</strong> Module 3 — Conditional Probability, independence, and Bayes' theorem.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

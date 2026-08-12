@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 13: Bayesian Probability And Decision Theory</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 13: Bayesian Probability And Decision Theory</span><span class="spacer"></span><a href="../modules/12-continuous-time-stochastic-processes.html">&larr; Prev</a><a href="../modules/14-information-entropy-and-probabilistic-modeling.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 13: Bayesian Probability and Decision Theory</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> Module 3 gave you Bayes' theorem as a formula. This module treats it as a <em>philosophy and a workflow</em>: probability as rational degree of belief, updated by evidence. We meet priors, likelihoods, posteriors, conjugate families, prediction, and then the crucial bridge from <em>probability</em> to <em>action</em>: decision theory — expected utility, loss functions, risk, and optimal decisions. This is the mathematics behind modern machine learning and rational choice.</p>
+</blockquote>
+<hr />
+<h2>13.1 The Bayesian Workflow</h2>
+<p>The core loop:</p>
+<p>$$\underbrace{P(\theta)}_{\text{prior}} \xrightarrow[\text{data } \mathcal{D}]{\text{Bayes}} \underbrace{P(\theta \mid \mathcal{D})}_{\text{posterior}} \propto \underbrace{P(\mathcal{D} \mid \theta)}_{\text{likelihood}} \cdot \underbrace{P(\theta)}_{\text{prior}}$$</p>
+<ol>
+<li>Choose a <strong>prior</strong> for the unknown parameter $\theta$ (belief before data).</li>
+<li>Write the <strong>likelihood</strong> $P(\mathcal{D} \mid \theta)$ (model of how data arises).</li>
+<li>Multiply, normalize → <strong>posterior</strong> (belief after data).</li>
+<li>Use the posterior for estimation, prediction, and decisions.</li>
+</ol>
+<p>The normalization constant $\int P(\mathcal{D}\mid\theta)P(\theta)d\theta$ is the <strong>marginal likelihood / evidence</strong>.</p>
+<hr />
+<h2>13.2 Prior Probability</h2>
+<p><strong>Prior</strong> $P(\theta)$ = belief about $\theta$ before seeing data.</p>
+<p><strong>Types:</strong></p>
+<ul>
+<li><strong>Informative:</strong> encodes strong domain knowledge (e.g., &quot;past trials suggest success rate ≈ 0.7&quot;).</li>
+<li><strong>Weakly informative:</strong> mild constraints (e.g., &quot;success rate between 0 and 1, slightly favoring center&quot;).</li>
+<li><strong>Non-informative:</strong> &quot;let the data speak&quot; — uniform, Jeffreys prior $p(\theta) \propto \sqrt{I(\theta)}$ (invariant under reparameterization), or improper priors ($\int p = \infty$, like $p(\theta) \propto 1$ on $\mathbb{R}$) used when they yield proper posteriors.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Estimating the fraction of clicks (CTR): prior $\theta \sim \text{Beta}(1, 1) = \text{Unif}(0,1)$ — non-informative. Or $\text{Beta}(5, 95)$ if you believe CTR ≈ 5%.</p>
+</blockquote>
+<hr />
+<h2>13.3 Likelihood</h2>
+<p>The <strong>likelihood</strong> $L(\theta) = P(\mathcal{D} \mid \theta)$ is the probability of the observed data <em>as a function of $\theta$</em>. Note: it's a function of $\theta$ (with data fixed), not a probability distribution in $\theta$ (it needn't integrate to 1).</p>
+<p>For i.i.d. data $x_1, \ldots, x_n$: $L(\theta) = \prod_i f(x_i \mid \theta)$.</p>
+<p><strong>Log-likelihood:</strong> $\ell(\theta) = \sum_i \ln f(x_i \mid \theta)$ — maximized for MLE; the posterior mode (MAP) maximizes $\ell(\theta) + \ln p(\theta)$.</p>
+<blockquote>
+<p><strong>Example.</strong> Coin flips, $x_i \in \{0,1\}$, $k$ heads in $n$ flips: $L(\theta) = \theta^k(1-\theta)^{n-k}$; $\hat\theta_{MLE} = k/n$.</p>
+</blockquote>
+<hr />
+<h2>13.4 Posterior Probability</h2>
+<p>By Bayes:
+$$p(\theta \mid \mathcal{D}) = \frac{L(\theta)\,p(\theta)}{\int L(\theta')p(\theta')d\theta'}$$</p>
+<p><strong>Posterior is a compromise</strong> between prior and data. For large data, the likelihood dominates (prior washes out) — the <em>Bernstein–von Mises</em> idea: posterior ≈ normal around the MLE for large $n$.</p>
+<blockquote>
+<p><strong>Example (Beta–Binomial).</strong> Prior $\theta \sim \text{Beta}(a, b)$, data $k$ heads in $n$ flips:
+$$p(\theta \mid k) \propto \theta^{k}(1-\theta)^{n-k} \cdot \theta^{a-1}(1-\theta)^{b-1} = \theta^{a+k-1}(1-\theta)^{b+n-k-1}$$
+⇒ $\theta \mid k \sim \text{Beta}(a + k, b + n - k)$.</p>
+<p>With prior Beta(2,2) and data 8 heads in 10: posterior Beta(10, 4), posterior mean $= \frac{10}{14} \approx 0.71$ (between prior mean 0.5 and MLE 0.8 — pulled toward the prior).</p>
+</blockquote>
+<hr />
+<h2>13.5 Bayes' Rule in Full Generality</h2>
+<p>For continuous parameters and data:
+$$p(\theta \mid x) = \frac{f(x\mid\theta)\,p(\theta)}{\int f(x\mid\theta)\,p(\theta)\,d\theta}$$</p>
+<p>For hierarchical/compound models: apply the same identity level by level.</p>
+<p><strong>Sequential updates:</strong> posterior from round 1 becomes the prior for round 2:
+$$p(\theta \mid x_1, x_2) \propto f(x_2 \mid \theta)\, \underbrace{f(x_1\mid\theta)p(\theta)}_{=p(\theta\mid x_1) \cdot c}$$
+<em>Bayesian learning is just repeated multiplication.</em></p>
+<blockquote>
+<p><strong>Example.</strong> Same coin, round 1: 8/10 heads → Beta(10,4). Round 2: 15/20 heads → posterior Beta(25, 9). Notice it equals the one-shot posterior from 23/30 heads — order of updates doesn't matter.</p>
+</blockquote>
+<hr />
+<h2>13.6 Conjugate Priors</h2>
+<p>A prior family is <strong>conjugate</strong> if the posterior is in the same family. Conjugacy = closed-form Bayesian updates (no integration needed).</p>
+<table>
+<thead>
+<tr>
+<th>Likelihood</th>
+<th>Conjugate prior</th>
+<th>Posterior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bernoulli / Binomial</td>
+<td>Beta($a,b$)</td>
+<td>Beta($a+k, b+n-k$)</td>
+</tr>
+<tr>
+<td>Poisson</td>
+<td>Gamma($\alpha,\beta$)</td>
+<td>Gamma($\alpha+\sum x_i, \beta+n$)</td>
+</tr>
+<tr>
+<td>Normal (known $\sigma$)</td>
+<td>Normal</td>
+<td>Normal (precision adds)</td>
+</tr>
+<tr>
+<td>Normal (known mean)</td>
+<td>Inverse-Gamma</td>
+<td>Inverse-Gamma</td>
+</tr>
+<tr>
+<td>Multinomial</td>
+<td>Dirichlet</td>
+<td>Dirichlet</td>
+</tr>
+<tr>
+<td>Exponential</td>
+<td>Gamma</td>
+<td>Gamma</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Example (Poisson–Gamma).</strong> Calls/hour $x_i \sim \text{Poisson}(\lambda)$, prior $\lambda \sim \text{Gamma}(\alpha, \beta)$. With $\sum x_i$ calls over $n$ hours: posterior $\lambda \sim \text{Gamma}(\alpha + \sum x_i, \beta + n)$. If $\alpha = 2, \beta = 1$ (prior mean 2) and you observe 30 calls in 5 hours: posterior Gamma(32, 6), mean $\approx 5.33$.</p>
+</blockquote>
+<hr />
+<h2>13.7 Predictive Distributions</h2>
+<p><strong>Posterior predictive:</strong> the distribution of a <em>new</em> observation $x_{\text{new}}$, averaging over the posterior uncertainty in $\theta$:</p>
+<p>$$p(x_{\text{new}} \mid \mathcal{D}) = \int p(x_{\text{new}} \mid \theta)\, p(\theta \mid \mathcal{D})\, d\theta$$</p>
+<p><em>Why integrate?</em> If you plug in a single point estimate, you ignore parameter uncertainty. The predictive distribution is the honest forecast.</p>
+<p><strong>Prior predictive:</strong> same with the prior — useful for model checking (&quot;does the prior make sense before seeing data?&quot;).</p>
+<blockquote>
+<p><strong>Example (Beta–Binomial).</strong> $\theta \mid \mathcal{D} \sim \text{Beta}(a', b')$, $a' = a + k$, $b' = b + n - k$:
+$$P(\text{next flip is heads}) = E[\theta] = \frac{a'}{a' + b'}$$
+and $P(\text{next } m \text{ flips give } j \text{ heads})$ is Beta-Binomial:
+$$\frac{\binom{m}{j} B(a' + j, b' + m - j)}{B(a', b')}$$</p>
+</blockquote>
+<hr />
+<h2>13.8 Hierarchical Models</h2>
+<p><strong>Hierarchical models</strong> share statistical strength across groups by putting a prior on the priors.</p>
+<p>$$y_{ij} \sim N(\theta_j, \sigma^2), \qquad \theta_j \sim N(\mu, \tau^2), \qquad \mu \sim \text{flat}, \ \tau \sim \text{prior}$$</p>
+<ul>
+<li>Level 1: data within group $j$ around $\theta_j$.</li>
+<li>Level 2: group means $\theta_j$ around the overall mean $\mu$, with between-group variance $\tau^2$.</li>
+<li><strong>Partial pooling:</strong> estimates shrink toward $\mu$ more when $\tau$ is small or group $n_j$ is small. Fully-pooled (all one group) ignores groups; no-pooling (each group separate) overfits; partial pooling is the sweet spot.</li>
+</ul>
+<blockquote>
+<p><strong>Example (classrooms).</strong> Test scores across 20 schools, 10 students each. Rather than 20 separate estimates (unreliable for small schools), a hierarchical model borrows information: small schools' estimates get shrunk toward the overall average — this is the mathematical basis of &quot;shrinkage&quot; methods like empirical Bayes and James–Stein.</p>
+</blockquote>
+<hr />
+<h2>13.9 Bayes Factors</h2>
+<p>Model comparison via <strong>Bayes factor</strong>:</p>
+<p>$$BF_{12} = \frac{P(\mathcal{D} \mid M_1)}{P(\mathcal{D} \mid M_2)} = \frac{\int P(\mathcal{D}\mid\theta_1, M_1)P(\theta_1\mid M_1)d\theta_1}{\int P(\mathcal{D}\mid\theta_2, M_2)P(\theta_2\mid M_2)d\theta_2}$$</p>
+<p><strong>Posterior odds</strong> = Prior odds × Bayes factor:
+$$\frac{P(M_1 \mid \mathcal{D})}{P(M_2 \mid \mathcal{D})} = \frac{P(M_1)}{P(M_2)} \cdot BF_{12}$$</p>
+<p><strong>Interpretation scale (Jeffreys):</strong> $BF > 3$ substantial, $> 10$ strong, $> 100$ decisive (roughly, since $2\ln BF$ is on the deviance scale).</p>
+<p><em>Unlike $p$-values, Bayes factors weigh <em>evidence for</em> a model against another, and automatically penalize complexity (marginalizing over parameters integrates out irrelevant ones).</em></p>
+<blockquote>
+<p><strong>Example.</strong> A coin gives 8 heads in 10. Model 1: fair ($\theta = 0.5$). Model 2: $\theta \sim \text{Unif}(0,1)$. $P(\mathcal{D}\mid M_1) = (0.5)^{10} \approx 0.00098$. $P(\mathcal{D}\mid M_2) = \int_0^1 \theta^8(1-\theta)^2 d\theta = B(9,3) = \frac{1}{440} \approx 0.00227$. $BF = 0.00227/0.00098 \approx 2.32$ — only mild evidence for the flexible model, because it must spread probability over all $\theta$.</p>
+</blockquote>
+<hr />
+<h2>13.10 Bayesian Decision Theory</h2>
+<p><strong>Decision theory:</strong> choose an action $a \in \mathcal{A}$ to minimize expected loss (or maximize expected utility), where the expectation is over your uncertainty (posterior).</p>
+<p><strong>Elements:</strong></p>
+<ul>
+<li><strong>State of the world:</strong> $\theta \sim p(\theta \mid \mathcal{D})$ (posterior).</li>
+<li><strong>Action:</strong> $a$ (estimate, prediction, treatment choice, ad shown).</li>
+<li><strong>Loss:</strong> $L(\theta, a)$ = cost of choosing $a$ when truth is $\theta$.</li>
+</ul>
+<p><strong>Optimal Bayesian decision:</strong>
+$$a^* = \arg\min_a E[L(\theta, a)] = \arg\min_a \int L(\theta, a)\, p(\theta \mid \mathcal{D})\, d\theta$$</p>
+<blockquote>
+<p><strong>Example.</strong> Estimate $\theta$ under squared error loss $L(\theta, a) = (\theta - a)^2$: optimum is the <strong>posterior mean</strong> $E[\theta \mid \mathcal{D}]$. Under absolute loss $|\theta - a|$: posterior <strong>median</strong>. Under 0–1 loss (correct/incorrect): posterior <strong>mode</strong> (MAP). <em>The loss function picks the estimator!</em></p>
+</blockquote>
+<hr />
+<h2>13.11 Expected Utility</h2>
+<p><strong>Utility theory:</strong> rank outcomes by utility $u(x)$, choose the action maximizing <em>expected utility</em>:</p>
+<p>$$a^* = \arg\max_a E[u(\text{outcome}(a))]$$</p>
+<p><strong>Von Neumann–Morgenstern theorem:</strong> a rational agent (satisfying consistency axioms) must behave as if maximizing expected utility. This makes &quot;expected utility&quot; the normative standard for decisions under uncertainty.</p>
+<ul>
+<li><strong>Risk aversion:</strong> $u$ concave ($u'' < 0$) → prefers sure thing to fair gamble. Measured by Arrow–Pratt coefficient $-u''/u'$.</li>
+<li><strong>Risk neutrality:</strong> linear $u$.</li>
+<li><strong>Risk seeking:</strong> convex $u$.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Choice A: $100 guaranteed. Choice B: 50% chance of \$250, else $0. If $u(x) = \ln x$: $E[u(A)] = \ln 100 \approx 4.605$; $E[u(B)] = 0.5\ln 250 \approx 2.76$. Choose A — risk aversion. With $u(x) = x$: $E = 100$ vs $125$, choose B.</p>
+</blockquote>
+<hr />
+<h2>13.12 Loss Functions</h2>
+<table>
+<thead>
+<tr>
+<th>Loss</th>
+<th>Definition</th>
+<th>Bayes-optimal action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Squared error</td>
+<td>$(\theta - a)^2$</td>
+<td>Posterior mean</td>
+</tr>
+<tr>
+<td>Absolute error</td>
+<td>$|\theta - a|$</td>
+<td>Posterior median</td>
+</tr>
+<tr>
+<td>0–1</td>
+<td>$\mathbb{1}_{\theta \ne a}$</td>
+<td>Posterior mode (MAP)</td>
+</tr>
+<tr>
+<td>Asymmetric/linear (LinEx)</td>
+<td>$e^{c(a-\theta)} - c(a-\theta) - 1$</td>
+<td>Closed-form via MGF</td>
+</tr>
+<tr>
+<td>Misclassification</td>
+<td>$\sum_c L_{tc} p(c \mid x)$</td>
+<td>Minimum expected cost class</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Example (classification).</strong> Spam classifier: false positive (mark good email as spam) costs 10, false negative costs 1. Predict &quot;spam&quot; iff $p(\text{spam}\mid x) \times 1 > p(\text{ham}\mid x) \times 10$, i.e., iff $p(\text{spam}\mid x) > 10/11 \approx 0.909$. Asymmetric losses shift decision thresholds.</p>
+</blockquote>
+<hr />
+<h2>13.13 Risk</h2>
+<p><strong>Risk</strong> (frequentist sense): expected loss averaged over data under the true $\theta$:
+$$R(\theta, \delta) = E_\theta[L(\theta, \delta(\mathcal{D}))]$$</p>
+<ul>
+<li><strong>Bayes risk:</strong> average of $R$ over the prior: $r(\pi, \delta) = \int R(\theta,\delta)\, \pi(\theta)\, d\theta$.</li>
+<li><strong>Minimax estimator:</strong> minimizes the worst-case risk: $\arg\min_\delta \max_\theta R(\theta, \delta)$.</li>
+<li><strong>Admissibility:</strong> $\delta$ is inadmissible if some other estimator has $\le$ risk for all $\theta$ and $<$ for some. A classic example: the sample mean is inadmissible in dimension ≥ 3 under squared loss (James–Stein beats it everywhere).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Estimating a normal mean $\theta \sim N(0, \tau^2)$ with one observation $X$: posterior mean is $\delta(x) = \frac{\tau^2}{1 + \tau^2} x$ — it <em>shrinks</em> the MLE toward 0. This shrinkage estimator has smaller risk than $x$ itself. This is the seed of ridge regression, random effects, and James–Stein.</p>
+</blockquote>
+<hr />
+<h2>13.14 Credible Intervals</h2>
+<p>A <strong>credible interval</strong> (Bayesian) is a set $C$ with posterior probability $1 - \alpha$:</p>
+<p>$$P(\theta \in C \mid \mathcal{D}) = 1 - \alpha$$</p>
+<p>Two flavors:</p>
+<ul>
+<li><strong>Equal-tailed:</strong> between the $\alpha/2$ and $1-\alpha/2$ posterior quantiles.</li>
+<li><strong>Highest posterior density (HPD):</strong> the narrowest interval with the required mass — includes the most probable values.</li>
+</ul>
+<blockquote>
+<p><strong>Key contrast with frequentist CIs:</strong> a 95% credible interval means &quot;probability 0.95 that $\theta$ is in this interval, given my prior and data.&quot; A frequentist CI means &quot;if I repeat sampling, 95% of intervals contain the true $\theta$.&quot; Different semantics, often similar numbers.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example.</strong> Posterior Beta(10,4): 95% equal-tailed interval ≈ (0.50, 0.88) — the plausible range of the success rate.</p>
+</blockquote>
+<hr />
+<h2>13.15 Bayesian vs Frequentist Thinking</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bayesian</th>
+<th>Frequentist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Probability is</td>
+<td>Degree of belief</td>
+<td>Long-run frequency</td>
+</tr>
+<tr>
+<td>Unknown $\theta$</td>
+<td>A random variable (prior → posterior)</td>
+<td>A fixed constant</td>
+</tr>
+<tr>
+<td>Uses</td>
+<td>Prior + likelihood</td>
+<td>Likelihood only</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Posterior distribution, credible intervals</td>
+<td>Point estimate, confidence intervals, $p$-values</td>
+</tr>
+<tr>
+<td>Strengths</td>
+<td>Coherent updates, handles small data, prediction</td>
+<td>Long-run guarantees, no prior subjectivity needed</td>
+</tr>
+<tr>
+<td>Weaknesses</td>
+<td>Prior choice matters</td>
+<td>Confidence intervals often misinterpreted; $p$-values ≠ evidence</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reconciliation:</strong> with vague priors and large data, Bayesian posteriors ≈ frequentist intervals (Bernstein–von Mises). Both are legitimate; professionals should know both and pick based on the question.</p>
+<hr />
+<h2>13.16 Probabilistic Machine Learning Basics</h2>
+<p>Bayesian thinking is baked into modern ML:</p>
+<ul>
+<li><strong>Generative models:</strong> model $P(x, y)$ then classify via $P(y \mid x)$.</li>
+<li><strong>Naive Bayes classifier:</strong> $P(y \mid x) \propto P(y)\prod_j P(x_j \mid y)$ — conditionally independent features; a simple but strong baseline (spam filtering!).</li>
+<li><strong>Bayesian linear regression:</strong> prior $w \sim N(0, \tau^2 I)$, likelihood normal → posterior normal, predictions integrate over $w$ (exactly the predictive distribution machinery).</li>
+<li><strong>MAP vs MLE:</strong> maximizing posterior (regularized likelihood) vs likelihood alone; regularization (ridge = Gaussian prior on weights) emerges from priors.</li>
+<li><strong>Posterior inference in practice:</strong> exact for conjugates; otherwise MCMC / variational methods (Modules 14–15).</li>
+</ul>
+<blockquote>
+<p><strong>Example (Naive Bayes).</strong> $p(\text{spam}) = 0.1$; word &quot;FREE&quot; appears in 30% of spam, 1% of ham. A message containing &quot;FREE&quot;: $P(\text{spam}\mid\text{FREE}) \propto 0.1 \times 0.3 = 0.03$ vs $0.9 \times 0.01 = 0.009$ → spam probability ≈ 0.77.</p>
+</blockquote>
+<hr />
+<h2>13.17 Worked Problems</h2>
+<p><strong>Problem 1.</strong> Coin: prior Beta(1,1); data 30 heads in 50. Posterior and 95% interval?</p>
+<ul>
+<li>Beta(31, 21); mean $= 31/52 \approx 0.596$.</li>
+</ul>
+<p><strong>Problem 2.</strong> Squared-error loss: show posterior mean minimizes $E[(\theta-a)^2]$.</p>
+<ul>
+<li>$\frac{d}{da}E[(\theta-a)^2] = E[-2(\theta-a)] = -2(E[\theta] - a) = 0 \Rightarrow a = E[\theta]$. ✓</li>
+</ul>
+<p><strong>Problem 3.</strong> Poisson–Gamma: prior Gamma(1, 1); observe 20 calls in 10 hours → posterior Gamma(21, 11), mean ≈ 1.91 calls/hour.</p>
+<p><strong>Problem 4.</strong> Decision: sell a product for $100 profit if it works (prob 0.7) or fails (\$0). Alternative: test it for $10, perfect info.</p>
+<ul>
+<li>Expected without test: $0.7 \times 100 = 70$. With test (perfect): $0.7 \times 100 + 0.3 \times 0 - 10 = 60$. Skip the test — value of information is $0 here (70 &gt; 60). (Value of information = how much expected utility increases; with imperfect tests, compute it via posterior.)</li>
+</ul>
+<p><strong>Problem 5.</strong> Bayes factor: data 5/10 heads; compare fair ($M_1$) vs $\text{Beta}(1,1)$ prior ($M_2$).</p>
+<ul>
+<li>$P(\mathcal{D}\mid M_1) = 0.5^{10}$. $P(\mathcal{D}\mid M_2) = B(6,6) = \frac{5!5!}{11!} \approx 0.00108$. $BF = 0.00108/0.00098 \approx 1.11$ — essentially no evidence either way.</li>
+</ul>
+<hr />
+<h2>13.18 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Treating the posterior as the likelihood</strong> — you must multiply by the prior and normalize.</li>
+<li><strong>Using point estimates for prediction</strong> — predictive distributions integrate over uncertainty.</li>
+<li><strong>Choosing a loss function carelessly</strong> — the &quot;best&quot; estimate depends on your loss.</li>
+<li><strong>Ignoring prior sensitivity</strong> — check how the posterior changes with different priors.</li>
+<li><strong>Confusing credible and confidence intervals</strong> — different statements entirely.</li>
+<li><strong>Believing &quot;more data fixes a bad prior&quot;</strong> is automatic — true asymptotically, but the prior shapes small-sample results.</li>
+</ol>
+<hr />
+<h2>13.19 Key Takeaways</h2>
+<ul>
+<li>Bayes: posterior ∝ likelihood × prior; sequential updating = repeated Bayes.</li>
+<li>Priors: informative / weakly informative / non-informative (Jeffreys, improper).</li>
+<li>Conjugate families give closed-form posteriors (Beta–Binomial, Poisson–Gamma, Normal–Normal, Dirichlet–Multinomial).</li>
+<li>Predictive distributions average over posterior uncertainty — the honest forecast.</li>
+<li>Hierarchical models + partial pooling = shrinkage.</li>
+<li>Bayes factors quantify model evidence; penalize complexity automatically.</li>
+<li>Decision theory: minimize expected posterior loss; loss function determines the estimator (mean / median / mode).</li>
+<li>Expected utility + risk aversion; minimax &amp; admissibility (James–Stein).</li>
+<li>Credible intervals vs confidence intervals — know the difference.</li>
+<li>Bayesian thinking is the mathematical spine of modern probabilistic ML.</li>
+</ul>
+<p><strong>Next:</strong> Module 14 — Information theory, entropy, and probabilistic modeling.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

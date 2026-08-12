@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 11: Discrete Time Stochastic Processes</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 11: Discrete Time Stochastic Processes</span><span class="spacer"></span><a href="../modules/10-measure-theoretic-probability.html">&larr; Prev</a><a href="../modules/12-continuous-time-stochastic-processes.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 11: Discrete-Time Stochastic Processes</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> A <strong>stochastic process</strong> is a collection of random variables evolving over time — &quot;$X_0, X_1, X_2, \ldots$&quot;. Real-world systems (stock prices, queues, weather, disease spread) are all processes. In discrete time we study the big three: <strong>random walks</strong>, <strong>Markov chains</strong>, and <strong>martingales</strong>. Martingales are the deepest idea: they formalize &quot;fair games&quot; and power the theory of gambling, finance, and optional stopping.</p>
+</blockquote>
+<hr />
+<h2>11.1 Stochastic Processes and Filtrations</h2>
+<p><strong>Process:</strong> $X = \{X_n : n = 0, 1, 2, \ldots\}$, each $X_n$ a random variable.</p>
+<p><strong>Filtration:</strong> an increasing family of $\sigma$-algebras
+$$\mathcal{F}_0 \subseteq \mathcal{F}_1 \subseteq \mathcal{F}_2 \subseteq \cdots$$
+where $\mathcal{F}_n$ represents <em>all information available by time $n$</em>. Typically $\mathcal{F}_n = \sigma(X_0, \ldots, X_n)$.</p>
+<p><strong>Adapted process:</strong> $X_n$ is $\mathcal{F}_n$-measurable — its value is known by time $n$. &quot;No peeking into the future.&quot;</p>
+<blockquote>
+<p><strong>Example.</strong> $X_n$ = bankroll after $n$ coin flips. $\mathcal{F}_n$ = the results of the first $n$ flips. $X_n$ is adapted; the <em>next</em> result is not in $\mathcal{F}_n$.</p>
+</blockquote>
+<hr />
+<h2>11.2 Stopping Times</h2>
+<p>A <strong>stopping time</strong> $T$ is a random time with the property:
+$$\{T \le n\} \in \mathcal{F}_n \quad \forall n$$</p>
+<p><em>&quot;Whether to stop by time $n$ depends only on information available at time $n$.&quot;</em> You can't use future information to decide when to stop.</p>
+<blockquote>
+<p><strong>Examples:</strong> &quot;Stop after your first win&quot; ✓; &quot;Stop at the first time the price hits 2× the starting value&quot; ✓; &quot;Stop when the market crashes next month&quot; ✗ (looks into the future).</p>
+</blockquote>
+<p><strong>Famous abuse:</strong> a <em>stopping rule</em> is fine, but a <em>stopping time</em> must be $\mathcal{F}_n$-decidable. Gamblers' &quot;systems&quot; that appear to beat fair games are usually secretly cheating this rule — the Optional Stopping Theorem (below) explains why they fail.</p>
+<hr />
+<h2>11.3 Random Walks</h2>
+<p>The simplest process: $S_n = S_0 + \sum_{i=1}^n \varepsilon_i$, with i.i.d. steps $\varepsilon_i$ (e.g., ±1 with prob 1/2 each).</p>
+<ul>
+<li>$E[S_n] = S_0 + n\mu$.</li>
+<li>$\operatorname{Var}(S_n) = n\sigma^2$.</li>
+<li>By the CLT, $S_n/\sqrt{n}$ is asymptotically normal.</li>
+</ul>
+<p><strong>Key quantities:</strong></p>
+<ul>
+<li><strong>Return time</strong> to origin: the walk is <em>recurrent</em> if it returns a.s. (1-D and 2-D simple random walks), <em>transient</em> if not (3-D and higher).</li>
+<li><strong>Hitting times</strong> and <strong>range</strong> (number of distinct positions).</li>
+</ul>
+<blockquote>
+<p><strong>Example (1-D).</strong> Start at 0, step ±1. Returns to 0 infinitely often a.s. (recurrence); expected return time is infinite! The walk keeps coming back but the gaps are long.</p>
+</blockquote>
+<hr />
+<h2>11.4 Gambler's Ruin</h2>
+<p>A gambler with capital $a$ plays a game with win probability $p$, bet of 1 each round; quits when broke or reaches $b > a$ (total capital $b$).</p>
+<p>$$P(\text{reach } b \text{ before ruin}) = \begin{cases} \frac{1 - (q/p)^a}{1 - (q/p)^b} & p \neq 1/2 \\[4pt] \frac{a}{b} & p = 1/2 \end{cases} \qquad q = 1 - p$$</p>
+<p><strong>Expected duration:</strong> finite but grows quickly as $p \to 1/2$.</p>
+<blockquote>
+<p><strong>Example.</strong> Start with $10, target \$20, fair coin: $P(\text{success}) = 10/20 = 0.5$. With a tiny edge $p = 0.51$: $\frac{1-(0.49/0.51)^{10}}{1-(0.49/0.51)^{20}} \approx \frac{1-0.6776}{1-0.4592} = 0.596$. The edge compounds over many bets.</p>
+</blockquote>
+<p><strong>Lesson:</strong> against a fair game, you'll eventually go broke a.s. (bounded capital + infinite play). Casinos win because $p < 1/2$ plus they cap your upside ($b$).</p>
+<hr />
+<h2>11.5 Markov Chains</h2>
+<p>A <strong>Markov chain</strong> is a process with the <strong>Markov property</strong>:
+$$P(X_{n+1} = j \mid X_0, \ldots, X_n) = P(X_{n+1} = j \mid X_n)$$</p>
+<p><em>The future depends on the past only through the present.</em> Memory of everything before is irrelevant.</p>
+<p><strong>Transition matrix</strong> $P$ (row-stochastic):
+$$P_{ij} = P(X_{n+1} = j \mid X_n = i), \qquad \sum_j P_{ij} = 1$$</p>
+<p><strong>State space:</strong> finite or countable. Every row sums to 1.</p>
+<blockquote>
+<p><strong>Example (weather).</strong> States {Sunny, Rainy}:
+$$P = \begin{pmatrix} 0.7 & 0.3 \\ 0.4 & 0.6 \end{pmatrix}$$
+If today is sunny, tomorrow: 70% sunny, 30% rainy. If today rainy: 40% sunny, 60% rainy.</p>
+</blockquote>
+<hr />
+<h2>11.6 Chapman–Kolmogorov Equations</h2>
+<p>The $n$-step transition probabilities satisfy:</p>
+<p>$$P^{n+m}_{ij} = \sum_k P^n_{ik} P^m_{kj} \quad \Longleftrightarrow \quad P^{n+m} = P^n P^m$$</p>
+<p><em>The $n$-step transition matrix is the $n$-th power of $P$.</em></p>
+<blockquote>
+<p><strong>Example (weather, above).</strong> Probability it's rainy in 2 days given sunny today:
+$$P^2_{SR} = P_{SS}P_{SR} + P_{SR}P_{RR} = 0.7(0.3) + 0.3(0.6) = 0.39$$</p>
+</blockquote>
+<hr />
+<h2>11.7 Classification of States</h2>
+<ul>
+<li><strong>Reachable:</strong> $j$ reachable from $i$ if $P^n_{ij} > 0$ for some $n$.</li>
+<li><strong>Communicating:</strong> $i \leftrightarrow j$ if mutually reachable. This is an equivalence relation; its classes are <strong>communicating classes</strong>.</li>
+<li><strong>Irreducible:</strong> all states communicate (single class).</li>
+<li><strong>Closed:</strong> a class you can't leave.</li>
+</ul>
+<p><strong>Periodicity:</strong></p>
+<ul>
+<li>$d(i)$ = gcd of return times. If $d = 1$: <strong>aperiodic</strong>; if $d > 1$: <strong>periodic</strong> (e.g., a 2-state alternating chain has period 2).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> States 0,1 with $P_{01} = P_{10} = 1$: period 2 (deterministic flip). States with self-loops: aperiodic.</p>
+</blockquote>
+<hr />
+<h2>11.8 Recurrence and Transience</h2>
+<ul>
+<li><strong>Recurrent state:</strong> return with probability 1. Then returns occur infinitely often.</li>
+<li><strong>Transient state:</strong> positive chance of never returning. Then visits are finite.</li>
+<li>For irreducible chains, all states share the same character.</li>
+</ul>
+<p><strong>Null vs positive recurrence:</strong></p>
+<ul>
+<li><strong>Positive recurrent:</strong> expected return time finite → has a stationary distribution.</li>
+<li><strong>Null recurrent:</strong> returns a.s. but expected return time infinite.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Simple random walk on $\mathbb{Z}$: recurrent (null recurrent). On $\mathbb{Z}^3$: transient. Random walk on a finite irreducible chain: always positive recurrent.</p>
+</blockquote>
+<hr />
+<h2>11.9 Absorbing States and Hitting Times</h2>
+<ul>
+<li><strong>Absorbing state:</strong> $P_{ii} = 1$ — once entered, never left.</li>
+<li><strong>Hitting time:</strong> $T_j = \inf\{n \ge 1 : X_n = j\}$ — first visit time.</li>
+<li>Hitting probabilities solve linear equations:
+$$h_i = P(T_j < \infty \mid X_0 = i), \qquad h_i = \sum_k P_{ik} h_k, \quad h_j = 1$$</li>
+</ul>
+<blockquote>
+<p><strong>Example (gambler's ruin as Markov chain).</strong> States 0..$b$; 0 and $b$ absorbing. Solving the hitting equations recovers §11.4.</p>
+</blockquote>
+<hr />
+<h2>11.10 Stationary Distributions</h2>
+<p>A distribution $\pi$ is <strong>stationary</strong> (invariant) if
+$$\pi P = \pi \qquad \text{i.e.} \quad \pi_j = \sum_i \pi_i P_{ij} \ \forall j$$</p>
+<p><em>If you start with $\pi$, you stay in $\pi$ forever.</em></p>
+<p><strong>Fundamental theorem:</strong> if a chain is irreducible and positive recurrent, it has a <strong>unique</strong> stationary distribution, given by
+$$\pi_i = \frac{1}{E_i[T_i]} \qquad (\text{expected return time})$$</p>
+<blockquote>
+<p><strong>Example (2-state weather).</strong> Solve $\pi = \pi P$:
+$$\pi_S = 0.7\pi_S + 0.4\pi_R, \quad \pi_R = 0.3\pi_S + 0.6\pi_R, \quad \pi_S + \pi_R = 1 \Rightarrow \pi = (4/7, 3/7)$$
+In the long run it rains $3/7 \approx 43\%$ of days.</p>
+</blockquote>
+<hr />
+<h2>11.11 Ergodicity</h2>
+<p>A chain is <strong>ergodic</strong> if it's irreducible, aperiodic, and positive recurrent. Then:</p>
+<ol>
+<li>$\pi$ exists and is unique.</li>
+<li><strong>Long-run time averages = space averages:</strong>
+$$\frac{1}{n}\sum_{k=1}^{n} \mathbb{1}_{X_k = i} \to \pi_i \quad \text{a.s.}$$
+and more generally $\frac{1}{n}\sum_{k=1}^n g(X_k) \to \sum_i g(i)\pi_i$ a.s.</li>
+<li><strong>Convergence to stationarity:</strong> $P^n_{ij} \to \pi_j$ as $n \to \infty$ (total-variation convergence).</li>
+</ol>
+<p><em>&quot;The chain forgets its start and settles into $\pi$.&quot;</em> This is the theoretical guarantee behind MCMC (Module 15).</p>
+<blockquote>
+<p><strong>Example (weather).</strong> $P^n \to \begin{pmatrix} 4/7 & 3/7 \\ 4/7 & 3/7 \end{pmatrix}$ — each row becomes $\pi$.</p>
+</blockquote>
+<hr />
+<h2>11.12 Mixing</h2>
+<p><strong>Mixing</strong> measures <em>how fast</em> the chain forgets its past. For ergodic chains, define total-variation distance:
+$$\|P^n_{i\cdot} - \pi\|_{TV} = \frac12 \sum_j |P^n_{ij} - \pi_j|$$</p>
+<p><strong>Mixing time:</strong> $t_{\text{mix}}(\varepsilon) = \min\{n : \max_i \|P^n_{i\cdot} - \pi\|_{TV} \le \varepsilon\}$ — the number of steps until close to stationary <em>for any starting state</em>.</p>
+<ul>
+<li><strong>Convergence rate</strong> is governed by the second-largest eigenvalue magnitude of $P$: $|\lambda_2| < 1$ for ergodic chains.</li>
+<li>Rapid mixing (small $t_{\text{mix}}$) matters for MCMC: if mixing is too slow, your samples aren't from $\pi$.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Random walk on a graph: mixing time relates to conductance (probability of crossing cuts). &quot;Good mixing&quot; = the chain explores the state space quickly.</p>
+</blockquote>
+<hr />
+<h2>11.13 Martingales</h2>
+<p>A process $(M_n)$ adapted to $\mathcal{F}_n$ is a <strong>martingale</strong> if:</p>
+<ol>
+<li>$E[|M_n|] < \infty$,</li>
+<li>$E[M_{n+1} \mid \mathcal{F}_n] = M_n$ a.s.</li>
+</ol>
+<p><em>Interpretation: the future, given the present, has the same expectation as the present — a fair game where your best forecast of tomorrow is today.</em></p>
+<p><strong>Submartingale:</strong> $E[M_{n+1} \mid \mathcal{F}_n] \ge M_n$ (favorable game, drift up).
+<strong>Supermartingale:</strong> $E[M_{n+1} \mid \mathcal{F}_n] \le M_n$ (unfavorable, drift down).</p>
+<blockquote>
+<p><strong>Example 1 (random walk).</strong> $M_n = \sum_{i=1}^n \varepsilon_i$ with fair ±1 steps: $E[M_{n+1} \mid \mathcal{F}_n] = M_n + E[\varepsilon_{n+1}] = M_n$. Martingale. ✓</p>
+<p><strong>Example 2 (gambling).</strong> Bankroll of a fair game = martingale. With a house edge = supermartingale (expected to shrink).</p>
+<p><strong>Example 3 (Doob).</strong> If $X$ is any integrable RV, $M_n = E[X \mid \mathcal{F}_n]$ is a martingale — &quot;your best forecast gets refined but stays centered.&quot;</p>
+<p><strong>Example 4 (product martingale).</strong> If $Y_i$ i.i.d., mean 1, then $M_n = \prod_{i=1}^n Y_i$ is a martingale: $E[M_{n+1} \mid \mathcal{F}_n] = M_n E[Y_{n+1}] = M_n$. Used heavily in branching processes and likelihood ratios.</p>
+</blockquote>
+<hr />
+<h2>11.14 Optional Stopping Theorem (OST)</h2>
+<p>The cleanest form: if $M$ is a martingale, $T$ a stopping time, and (say) $T$ is bounded (or $E[T] < \infty$ plus bounded increments), then</p>
+<p>$$E[M_T] = E[M_0]$$</p>
+<p><em>You can't improve a fair game by stopping.</em> Stopping doesn't change the expectation.</p>
+<blockquote>
+<p><strong>Example (the double-down trap).</strong> Martingale betting: double after each loss. Bankroll stays a martingale <em>until</em> you hit a bounded stop. With unlimited capital and no stop: $E[\text{bankroll at stopping}] = E[\text{initial}]$, so the &quot;system&quot; makes no expected profit — the gambler's fallacy in action.</p>
+<p><strong>Gambler's ruin via OST:</strong> $M_n$ = bankroll (fair game), $T$ = time you reach 0 or $b$. $E[M_T] = M_0$ gives $0 \cdot P(\text{ruin}) + b \cdot P(\text{win}) = a$, so $P(\text{win}) = a/b$. ✓ (Matches §11.4.)</p>
+</blockquote>
+<hr />
+<h2>11.15 Doob Inequalities</h2>
+<p>Control the <em>maximum</em> of a martingale in terms of its terminal value.</p>
+<p><strong>Doob's maximal inequality:</strong> for a non-negative submartingale and $p \ge 1$:
+$$P\left(\max_{0 \le k \le n} M_k \ge \lambda\right) \le \frac{E[M_n]}{\lambda} \quad \text{(for } p = 1, \text{ nonneg.)}$$</p>
+<p><strong>$L^p$ maximal inequality ($p > 1$):</strong>
+$$E\left[\max_{0\le k \le n} |M_k|^p\right] \le \left(\frac{p}{p-1}\right)^p E[|M_n|^p]$$</p>
+<blockquote>
+<p><strong>Why it matters:</strong> martingale convergence and the &quot;martingale CLT&quot; for processes rest on these; they're the probabilistic analogue of the inequality $|\text{max}| \le (\text{sum})$.</p>
+</blockquote>
+<hr />
+<h2>11.16 Martingale Convergence Theorem</h2>
+<p>If $M_n$ is a martingale bounded in $L^1$ (i.e., $\sup_n E[|M_n|] < \infty$), then</p>
+<p>$$M_n \xrightarrow{a.s.} M_\infty \quad \text{for some integrable } M_\infty$$</p>
+<p>If $\sup_n E[M_n^2] < \infty$ (an $L^2$-bounded martingale), convergence is also in $L^2$.</p>
+<p><strong>Classic interpretation:</strong> even a fair game can <em>converge</em> — the wealth $M_n$ settles down rather than oscillating forever.</p>
+<blockquote>
+<p><strong>Example (Doob martingale).</strong> $M_n = E[X \mid \mathcal{F}_n]$ with $E[|X|] < \infty$: converges a.s. to $E[X \mid \mathcal{F}_\infty]$. This is Lévy's theorem — the honest justification of &quot;Bayesian learning&quot; and the basis of the martingale CLT and filtering.</p>
+</blockquote>
+<hr />
+<h2>11.17 Doob Decomposition</h2>
+<p>Every integrable submartingale $X$ decomposes uniquely as:</p>
+<p>$$X_n = M_n + A_n$$</p>
+<ul>
+<li>$M$: a martingale,</li>
+<li>$A$: an <strong>increasing predictable</strong> process with $A_0 = 0$ (the &quot;drift&quot; — known one step ahead).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> $X_n$ = wins in a game with drift per round $d_n$ (known from $\mathcal{F}_{n-1}$). $A_n = \sum_{k\le n} d_k$, $M_n = X_n - A_n$. Removing the drift leaves a martingale.</p>
+<p><strong>Significance:</strong> it decomposes a process into &quot;fair randomness&quot; ($M$) + &quot;deterministic drift&quot; ($A$). This is the discrete-time ancestor of the semimartingale decomposition in Itô calculus (Module 12).</p>
+</blockquote>
+<hr />
+<h2>11.18 Branching Processes (Galton–Watson)</h2>
+<p><strong>Setup:</strong> start with one individual; each individual independently produces $K$ offspring with PGF $G(s) = E[s^K]$. Let $Z_n$ = population at generation $n$.</p>
+<p>$$Z_n = \sum_{i=1}^{Z_{n-1}} K_i, \qquad G_{Z_n}(s) = G^{\circ n}(s) \ (\text{n-fold iterate})$$</p>
+<p><strong>Mean:</strong> $E[Z_n] = \mu^n$ where $\mu = E[K]$.
+<strong>Variance:</strong> grows like $\sigma^2 \mu^{n-1} \frac{\mu^n - 1}{\mu - 1}$.</p>
+<p><strong>Extinction probability</strong> = smallest non-negative root of $s = G(s)$:</p>
+<ul>
+<li>If $\mu \le 1$: extinction with probability 1.</li>
+<li>If $\mu > 1$: extinction probability $\rho < 1$ (the subcritical, critical, supercritical trichotomy).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> $K \sim \text{Poisson}(2)$ (supercritical, $\mu = 2$). Solve $s = e^{2(s-1)}$: $s = 0$ is a root; the other root is $\approx 0.203$. Extinction probability ≈ 20%. With $\mu \le 1$, extinction is certain — this is why pandemics or product-launch viral loops die out unless each case reproduces &gt;1 on average.</p>
+</blockquote>
+<hr />
+<h2>11.19 Urn Models (Polya's Urn)</h2>
+<p>Start with $a$ red, $b$ blue. Draw a ball, then return it <em>plus one more of the same color</em>. Let $X_n$ = fraction of red after $n$ draws.</p>
+<ul>
+<li>$(X_n)$ is a <strong>martingale</strong> ($E[X_{n+1} \mid \mathcal{F}_n] = X_n$).</li>
+<li>It converges a.s. to a random limit $X_\infty \sim \text{Beta}(a, b)$.</li>
+<li><strong>Rich-get-richer:</strong> early draws create lasting advantage — the model of preferential attachment (webs, reputations), success-breeds-success.</li>
+</ul>
+<blockquote>
+<p><strong>Insight:</strong> the limit is random (unlike LLN situations) because the urn's composition is never &quot;reset&quot; — the initial symmetry is permanently broken.</p>
+</blockquote>
+<hr />
+<h2>11.20 Exchangeability and de Finetti's Theorem</h2>
+<p>A sequence $X_1, X_2, \ldots$ is <strong>exchangeable</strong> if its joint distribution is invariant under finite permutations:
+$$(X_1, \ldots, X_n) \stackrel{d}{=} (X_{\pi(1)}, \ldots, X_{\pi(n)}) \quad \forall n, \pi$$</p>
+<p><strong>de Finetti's theorem:</strong> an infinite exchangeable binary sequence is <em>conditionally i.i.d.</em> given a latent mixing parameter $\Theta$:
+$$P(X_1 = x_1, \ldots, X_n = x_n) = \int_0^1 \prod_{i=1}^n \theta^{x_i}(1-\theta)^{1-x_i}\, dF(\theta)$$</p>
+<p><em>Exchangeability ≠ independence, but it's &quot;independence plus an unknown $\theta$.&quot;</em> This is the mathematical justification for treating an unknown success rate as random (a Bayesian prior) — a foundational bridge between frequentist and Bayesian thinking (Module 13).</p>
+<blockquote>
+<p><strong>Example.</strong> Pólya urn's indicators are exchangeable (the order of draws doesn't matter for joint probabilities) but not independent — conditional on $\theta$, they are i.i.d. Bernoulli($\theta$), with $\theta \sim \text{Beta}(a, b)$.</p>
+</blockquote>
+<hr />
+<h2>11.21 Worked Problems</h2>
+<p><strong>Problem 1.</strong> Markov chain with
+$$P = \begin{pmatrix} 0.9 & 0.1 \\ 0.2 & 0.8 \end{pmatrix}.$$
+Find the stationary distribution and the probability of state 1 in the long run.</p>
+<ul>
+<li>$\pi_0 = 0.9\pi_0 + 0.2\pi_1$, $\pi_0 + \pi_1 = 1$ ⇒ $\pi = (2/3, 1/3)$. Long-run: 1/3 of the time in state 1.</li>
+</ul>
+<p><strong>Problem 2.</strong> Show $M_n = S_n^2 - n$ is a martingale for a symmetric ±1 random walk.</p>
+<ul>
+<li>$E[S_{n+1}^2 - (n+1) \mid \mathcal{F}_n] = E[(S_n + \varepsilon_{n+1})^2 \mid \mathcal{F}_n] - n - 1 = S_n^2 + E[\varepsilon^2] - n - 1 = S_n^2 - n$. ✓</li>
+</ul>
+<p><strong>Problem 3.</strong> Gambler's ruin, $a = 5$, $b = 15$, $p = 1/2$: $P(\text{reach } 15) = 5/15 = 1/3$.</p>
+<p><strong>Problem 4.</strong> Branching with $K \sim \text{Bernoulli}(0.6)$ offspring: mean 0.6 ≤ 1 ⇒ extinction certain.</p>
+<p><strong>Problem 5.</strong> Optional stopping on the random walk: $E[\text{time to hit } \pm 2] = 4$ (using $M_n = S_n^2 - n$ stopped).</p>
+<hr />
+<h2>11.22 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Confusing $\mathcal{F}_n$-measurable with &quot;knows the future&quot;</strong> — adapted means only past/present.</li>
+<li><strong>Calling any fair-looking game a martingale</strong> — verify $E[M_{n+1} \mid \mathcal{F}_n] = M_n$ with <em>conditioning</em>, not just $E$.</li>
+<li><strong>Using OST without checking conditions</strong> — unbounded stopping times break it (double-down).</li>
+<li><strong>Thinking stationary distribution = limit from every start</strong> — need ergodicity (aperiodicity) too.</li>
+<li><strong>Using $P^n = (P_{ij})^n$ elementwise</strong> — it's matrix power, not per-entry power.</li>
+<li><strong>Assuming exchangeable = independent</strong> — de Finetti says: conditionally i.i.d., not independent.</li>
+</ol>
+<hr />
+<h2>11.23 Key Takeaways</h2>
+<ul>
+<li>Process = sequence of RVs; filtration = information flow; adapted = no peeking.</li>
+<li>Stopping times decide based only on the present/past.</li>
+<li>Random walks: recurrent in 1–2D, transient in 3D+; gambler's ruin solves exit probabilities.</li>
+<li>Markov chains: Markov property, transition matrices, Chapman–Kolmogorov, classification (irreducible/aperiodic/recurrent), stationary distribution $\pi P = \pi$, ergodicity, mixing times.</li>
+<li>Martingales: fair games; submartingales drift up, supermartingales down.</li>
+<li>OST: stopping can't beat a martingale. Doob inequalities bound maxima.</li>
+<li>Martingale convergence: bounded in $L^1$ ⇒ converges a.s.</li>
+<li>Doob decomposition: drift + martingale.</li>
+<li>Branching processes: mean &lt; 1 ⇒ extinction; Pólya urn: martingale + random limit.</li>
+<li>de Finetti: exchangeable = conditionally i.i.d. — the Bayesian bridge.</li>
+</ul>
+<p><strong>Next:</strong> Module 12 — Continuous-time processes: Poisson, Brownian motion, and Itô calculus.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

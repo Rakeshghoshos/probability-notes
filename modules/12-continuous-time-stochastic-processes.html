@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 12: Continuous Time Stochastic Processes</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 12: Continuous Time Stochastic Processes</span><span class="spacer"></span><a href="../modules/11-discrete-time-stochastic-processes.html">&larr; Prev</a><a href="../modules/13-bayesian-probability-and-decision-theory.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 12: Continuous-Time Stochastic Processes</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> Now time is continuous. Two fundamental objects rule the field: the <strong>Poisson process</strong> (discrete events in continuous time — arrivals, earthquakes, defaults) and <strong>Brownian motion</strong> (continuous paths — stock prices, particle diffusion). Calculus <em>breaks</em> for Brownian motion — its paths are nowhere differentiable — which forces the creation of <strong>Itô calculus</strong>, the machinery behind option pricing, filtering, and modern finance. This is where probability meets real quantitative work.</p>
+</blockquote>
+<hr />
+<h2>12.1 The Poisson Process</h2>
+<p>A counting process $N_t$ = number of arrivals in $[0, t]$ is a <strong>Poisson process with rate $\lambda$</strong> if:</p>
+<ol>
+<li><strong>$N_0 = 0$.</strong></li>
+<li><strong>Independent increments:</strong> for disjoint time intervals, increments are independent.</li>
+<li><strong>Stationary increments:</strong> $N_{t+s} - N_t \stackrel{d}{=} N_s$ (law depends only on length).</li>
+<li><strong>$N_t \sim \text{Poisson}(\lambda t)$</strong> for every $t$.</li>
+</ol>
+<p><strong>Key facts:</strong></p>
+<ul>
+<li>$E[N_t] = \lambda t$, $\operatorname{Var}(N_t) = \lambda t$.</li>
+<li><strong>Inter-arrival times are i.i.d. Exponential($\lambda$)</strong> — the memoryless property is the source of the independence.</li>
+<li><strong>Arrival times:</strong> $T_n = \text{time of } n\text{-th arrival} \sim \text{Gamma}(n, \lambda)$.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Customers arrive at rate $\lambda = 5$/hour. In 2 hours: $N_2 \sim \text{Poisson}(10)$. Probability of at least 12 arrivals: $P(N_2 \ge 12) = 1 - \sum_{k=0}^{11} e^{-10}10^k/k! \approx 0.303$.</p>
+</blockquote>
+<p><strong>Thinning:</strong> split a Poisson process by independently routing each arrival to class A with prob $p$ (B with $1-p$) → the two class processes are <em>independent</em> Poisson($\lambda p$), Poisson($\lambda(1-p)$). This is why Poisson splits so conveniently in queues and risk models.</p>
+<p><strong>Superposition:</strong> independent Poisson($\lambda_1$) + Poisson($\lambda_2$) = Poisson($\lambda_1 + \lambda_2$).</p>
+<hr />
+<h2>12.2 Renewal Processes</h2>
+<p>A <strong>renewal process</strong> keeps the i.i.d. inter-arrival times but drops the exponential assumption. $S_n = \sum_{i=1}^n X_i$ (renewal epochs), $N_t = \max\{n : S_n \le t\}$.</p>
+<p><strong>Renewal theorem:</strong> as $t \to \infty$,
+$$\frac{N_t}{t} \xrightarrow{a.s.} \frac{1}{\mu}, \qquad \mu = E[X_1]$$
+and (under regularity) $E[N_t] \approx \frac{t}{\mu} + \text{constant}$.</p>
+<blockquote>
+<p><strong>Example.</strong> Light bulbs with i.i.d. lifetimes (not exponential) replaced forever: long-run replacements per hour = $1/E[\text{lifetime}]$.</p>
+</blockquote>
+<hr />
+<h2>12.3 Continuous-Time Markov Chains (CTMC)</h2>
+<p>States change at random times; holding times are exponential (memoryless), and jumps use a transition rule.</p>
+<p><strong>Generator matrix $Q$:</strong> $Q_{ij}$ = rate of jumping $i \to j$ (for $i \ne j$), $Q_{ii} = -\sum_{j\ne i} Q_{ij}$.</p>
+<ul>
+<li>Holding time in state $i$: $\text{Exp}(-Q_{ii})$.</li>
+<li>Next state chosen with probability $\frac{Q_{ij}}{-Q_{ii}}$.</li>
+</ul>
+<p><strong>Kolmogorov equations:</strong></p>
+<ul>
+<li><strong>Forward:</strong> $P'(t) = P(t) Q$.</li>
+<li><strong>Backward:</strong> $P'(t) = Q P(t)$.</li>
+<li>Solution: $P(t) = e^{Qt} = \sum_k \frac{(Qt)^k}{k!}$.</li>
+</ul>
+<p><strong>Stationary distribution:</strong> $\pi Q = 0$ (analogue of $\pi P = \pi$).</p>
+<blockquote>
+<p><strong>Example.</strong> Two-state CTMC with rates $q_{01} = \alpha$, $q_{10} = \beta$: stationary $\pi = (\beta/(\alpha+\beta), \alpha/(\alpha+\beta))$. This models e.g. machine up/down with failure rate $\alpha$, repair rate $\beta$.</p>
+</blockquote>
+<hr />
+<h2>12.4 Birth–Death Processes</h2>
+<p>A CTMC on $\{0, 1, 2, \ldots\}$ where only $\pm 1$ transitions happen: birth rates $\lambda_i$, death rates $\mu_i$.</p>
+<ul>
+<li><strong>Balance equations:</strong> $\pi_i \lambda_i = \pi_{i+1} \mu_{i+1}$ (flow balance).</li>
+<li><strong>Stationary distribution</strong> (if exists):
+$$\pi_i = \pi_0 \prod_{k=0}^{i-1} \frac{\lambda_k}{\mu_{k+1}}, \qquad \pi_0 \text{ from normalization}$$</li>
+</ul>
+<p><strong>Stability condition</strong> (for constant rates): $\lambda < \mu$ needed for a stationary distribution to exist (otherwise the population grows forever).</p>
+<blockquote>
+<p><strong>Example (M/M/1 queue, §12.5).</strong> $\lambda_i = \lambda$, $\mu_i = \mu$: $\pi_i = (1-\rho)\rho^i$ with $\rho = \lambda/\mu < 1$ — geometric queue length distribution.</p>
+</blockquote>
+<hr />
+<h2>12.5 Queueing Processes</h2>
+<p><strong>Kendall notation: A/B/c/K</strong> — arrival process / service process / servers / capacity.</p>
+<ul>
+<li><strong>M/M/1:</strong> Poisson arrivals (rate $\lambda$), exponential service (rate $\mu$), 1 server.</li>
+<li><strong>M/M/c:</strong> $c$ servers.</li>
+<li><strong>M/G/1:</strong> general service distribution.</li>
+<li><strong>G/G/1:</strong> fully general.</li>
+</ul>
+<p><strong>M/M/1 results</strong> (traffic intensity $\rho = \lambda/\mu < 1$):</p>
+<ul>
+<li>Utilization $= \rho$.</li>
+<li>$L$ (avg in system) $= \frac{\rho}{1-\rho}$; $L_q$ (in queue) $= \frac{\rho^2}{1-\rho}$.</li>
+<li><strong>Little's law:</strong> $L = \lambda W$ (avg number = arrival rate × avg time in system). <em>Almost universally true.</em></li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> $\lambda = 2$/min, $\mu = 3$/min → $\rho = 2/3$. $L = \frac{2/3}{1/3} = 2$ customers; $W = L/\lambda = 1$ minute in system.</p>
+</blockquote>
+<hr />
+<h2>12.6 Stationary and Independent Increments</h2>
+<p>Two structural properties used throughout:</p>
+<ul>
+<li><strong>Independent increments:</strong> increments over disjoint intervals are independent.</li>
+<li><strong>Stationary increments:</strong> the increment over $[s, t]$ depends only on $t - s$.</li>
+</ul>
+<p>Together they characterize the <strong>Lévy processes</strong> — the broad family containing:</p>
+<ul>
+<li>Poisson process (jumps, discrete) — rate $\lambda$.</li>
+<li>Brownian motion (continuous) — drift $\mu$, variance $\sigma^2$.</li>
+<li>More general Lévy processes with jumps.</li>
+</ul>
+<p><strong>Lévy–Khintchine formula:</strong> the characteristic function of any Lévy process has a canonical form involving drift, diffusion, and a jump measure — one function describes the whole process.</p>
+<blockquote>
+<p><strong>Example.</strong> Compound Poisson process $X_t = \sum_{i=1}^{N_t} J_i$ (Poisson arrivals, i.i.d. jump sizes $J_i$) — the classic risk-process model in insurance (claims accumulate over time).</p>
+</blockquote>
+<hr />
+<h2>12.7 Brownian Motion (Wiener Process)</h2>
+<p>A process $(B_t)_{t \ge 0}$ is <strong>standard Brownian motion</strong> if:</p>
+<ol>
+<li>$B_0 = 0$.</li>
+<li><strong>Independent increments.</strong></li>
+<li><strong>Stationary increments:</strong> $B_{t+s} - B_t \sim N(0, s)$.</li>
+<li><strong>Continuous paths:</strong> $t \mapsto B_t$ is continuous.</li>
+</ol>
+<p><strong>Key consequences:</strong></p>
+<ul>
+<li>$E[B_t] = 0$, $\operatorname{Var}(B_t) = t$, $\operatorname{Cov}(B_s, B_t) = \min(s, t)$.</li>
+<li><strong>Paths are nowhere differentiable</strong> — rougher than any function of bounded variation. (Their quadratic variation is $t$: $\sum (B_{t_k} - B_{t_{k-1}})^2 \to t$.)</li>
+<li><strong>Self-similarity:</strong> $B_{ct}/\sqrt{c} \stackrel{d}{=} B_t$.</li>
+<li><strong>Martingale:</strong> $B_t$ is a martingale; so is $B_t^2 - t$.</li>
+</ul>
+<p><strong>Existence</strong> (Wiener): via Kolmogorov's extension theorem + continuity theorem (Kolmogorov–Čentsov) on the finite-dimensional Gaussian laws.</p>
+<blockquote>
+<p><strong>Example (scaling of fluctuations).</strong> $B_t$ scales like $\sqrt{t}$ — &quot;random diffusion.&quot; This is why $\sqrt{n}$ appears everywhere in CLT-type results: Brownian motion <em>is</em> the continuous-time limit of random walks (Donsker's invariance principle: $S_{\lfloor nt \rfloor}/\sqrt{n} \Rightarrow B_t$).</p>
+</blockquote>
+<hr />
+<h2>12.8 Gaussian Processes</h2>
+<p>A process $X_t$ is <strong>Gaussian</strong> if every finite-dimensional vector $(X_{t_1}, \ldots, X_{t_k})$ is multivariate normal.</p>
+<p>A Gaussian process is completely determined by:</p>
+<ul>
+<li><strong>Mean function</strong> $m(t) = E[X_t]$.</li>
+<li><strong>Covariance kernel</strong> $K(s, t) = \operatorname{Cov}(X_s, X_t)$.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Brownian motion: $m(t) = 0$, $K(s,t) = \min(s,t)$. A GP with mean 0 and kernel $e^{-|s-t|/\ell}$ = Ornstein–Uhlenbeck-type stationary GP.</p>
+</blockquote>
+<p><strong>Uses:</strong> machine learning (Gaussian process regression — priors over functions), signal processing, geostatistics (kriging).</p>
+<hr />
+<h2>12.9 Covariance Kernels</h2>
+<p>The covariance kernel $K(s,t)$ must be <strong>positive semi-definite</strong>: for all $t_1, \ldots, t_n$ and constants $a_i$,
+$$\sum_{i,j} a_i a_j K(t_i, t_j) \ge 0$$</p>
+<p><strong>Common kernels:</strong></p>
+<ul>
+<li>$K(s,t) = \sigma^2 \min(s,t)$ (Brownian motion).</li>
+<li>$K(s,t) = \sigma^2 e^{-|s-t|/\ell}$ (squared-exponential-ish, smooth stationary).</li>
+<li>$K(s,t) = \sigma^2 \exp\left(-\frac{(s-t)^2}{2\ell^2}\right)$ (RBF — smooth, infinitely differentiable samples).</li>
+</ul>
+<p>Mercer's theorem: kernels ↔ eigenfunctions/features; this is the link between GPs and reproducing kernel Hilbert spaces (RKHS).</p>
+<hr />
+<h2>12.10 Stationary Processes</h2>
+<p>A process is <strong>stationary</strong> (strictly) if its finite-dimensional laws are shift-invariant:
+$$(X_{t_1}, \ldots, X_{t_k}) \stackrel{d}{=} (X_{t_1 + h}, \ldots, X_{t_k + h}) \quad \forall h$$</p>
+<p><strong>Wide-sense stationary (WSS):</strong> mean constant, $E[X_t X_{t+\tau}]$ depends only on $\tau$. Most engineering work uses WSS.</p>
+<p><strong>Spectral representation:</strong> WSS processes have a spectral density $S(\omega)$ = Fourier transform of the autocorrelation. Frequencies, not time points, become the natural coordinates.</p>
+<p><strong>Ornstein–Uhlenbeck process</strong> (the stationary &quot;mean-reverting&quot; Gaussian): $dX_t = \theta(\mu - X_t)dt + \sigma dB_t$; stationary variance $\sigma^2/(2\theta)$. Models interest rates (Vasicek), temperature, volatility.</p>
+<hr />
+<h2>12.11 White Noise</h2>
+<p><strong>White noise</strong> is a (generalized) process whose values at different times are uncorrelated — flat spectrum, $S(\omega) = \text{const}$.</p>
+<ul>
+<li>Strictly, no ordinary process has independent identical values at all times with finite variance on a continuum; white noise is interpreted as a <em>distribution</em>: formally $dB_t/dt$.</li>
+<li>The integral of white noise is Brownian motion: $\int_0^t \xi_s\, ds = B_t$.</li>
+</ul>
+<blockquote>
+<p><strong>In practice:</strong> &quot;add white noise&quot; = add independent shocks with constant spectrum; the discrete-time version is i.i.d. noise.</p>
+</blockquote>
+<hr />
+<h2>12.12 Ergodic Theory: Introduction</h2>
+<p><strong>Ergodic theory</strong> studies long-run time averages for stationary (possibly deterministic) dynamical systems.</p>
+<p><strong>Birkhoff's ergodic theorem:</strong> for a stationary process, if $E|X_0| < \infty$,
+$$\frac{1}{n}\sum_{k=0}^{n-1} X_k \xrightarrow{a.s.} E[X_0 \mid \mathcal{I}]$$
+where $\mathcal{I}$ = the invariant $\sigma$-algebra. If the process is <strong>ergodic</strong> (trivial invariant $\sigma$-algebra), the limit is the constant $E[X_0]$:</p>
+<p><em>Time averages converge to space averages</em> — the LLN for stationary processes.</p>
+<blockquote>
+<p><strong>Example.</strong> The fraction of time a Markov chain spends in state $i$ converges to $\pi_i$ — exactly the Markov chain ergodicity of Module 11, now viewed through the dynamical-system lens. Mixing (Module 11) implies ergodicity.</p>
+</blockquote>
+<hr />
+<h2>12.13 Markov Semigroups</h2>
+<p>A Markov process has a <strong>semigroup</strong> $(P_t)$ of transition operators:
+$$(P_t f)(x) = E[f(X_t) \mid X_0 = x]$$</p>
+<p><strong>Semigroup property:</strong> $P_{t+s} = P_t P_s$ (Chapman–Kolmogorov in operator form).</p>
+<p><strong>Feller property / strong continuity:</strong> $P_t f \to f$ as $t \to 0$ for bounded continuous $f$ — a regularity condition guaranteeing the semigroup is &quot;nice.&quot;</p>
+<blockquote>
+<p><strong>Example.</strong> For Brownian motion, $(P_t f)(x) = \int f(y) \frac{1}{\sqrt{2\pi t}} e^{-(y-x)^2/2t} dy$ — the heat semigroup (Gaussian convolution).</p>
+</blockquote>
+<hr />
+<h2>12.14 Generators (Infinitesimal Generators)</h2>
+<p>The <strong>generator</strong> $A$ is the &quot;derivative at $t=0$&quot; of the semigroup:
+$$A f = \lim_{t \to 0} \frac{P_t f - f}{t}$$</p>
+<ul>
+<li><strong>Brownian motion:</strong> $A f = \frac12 f''$ (half the Laplacian).</li>
+<li><strong>Brownian with drift $\mu$, volatility $\sigma$:</strong> $A f = \mu f' + \frac{\sigma^2}{2} f''$.</li>
+<li><strong>Poisson process:</strong> $A f(x) = \lambda(f(x+1) - f(x))$.</li>
+<li><strong>Birth–death/CTMC:</strong> $A f(i) = \sum_j Q_{ij}(f(j) - f(i))$.</li>
+</ul>
+<p><strong>Why generators matter:</strong></p>
+<ul>
+<li><strong>Kolmogorov backward equation:</strong> $\partial_t u = A u$.</li>
+<li><strong>Dynkin's formula</strong> ($E[f(X_\tau)] - f(x) = E[\int_0^\tau Af(X_s) ds]$) — the continuous-time analogue of the hitting-equation trick (Module 11).</li>
+<li><strong>Feynman–Kac:</strong> expectations of functionals ↔ PDEs: $E[e^{-\int r ds} g(X_T)]$ solves a parabolic PDE with generator $A - r$.</li>
+</ul>
+<blockquote>
+<p><strong>Example (Feynman–Kac in finance):</strong> the price of a claim equals a PDE solution. This is exactly how Black–Scholes is derived as a PDE, and how option prices connect to SDEs.</p>
+</blockquote>
+<hr />
+<h2>12.15 Itô Calculus: Introduction</h2>
+<p>Brownian motion is too rough for classical calculus — paths have infinite variation. We need a new integral.</p>
+<p><strong>Itô integral:</strong> for an adapted process $H_t$,
+$$\int_0^T H_t\, dB_t = \lim_{n} \sum_i H_{t_i}(B_{t_{i+1}} - B_{t_i})$$</p>
+<p><strong>Crucial feature:</strong> evaluate $H$ at the <em>left</em> endpoint (non-anticipating) — this makes the Itô integral a <strong>martingale</strong>:
+$$E\left[\int_0^T H_t dB_t\right] = 0$$</p>
+<p><strong>Itô isometry:</strong> $E\left[\left(\int_0^T H_t dB_t\right)^2\right] = \int_0^T E[H_t^2] dt$ — the fundamental computational identity.</p>
+<p><strong>Quadratic variation:</strong> $(dB_t)^2 = dt$ — informally, the &quot;square of $dB$&quot; behaves like $dt$. This single fact explains why Itô's lemma differs from the chain rule.</p>
+<blockquote>
+<p><strong>Why not ordinary (Riemann–Stieltjes) integration?</strong> Brownian paths have infinite variation; the choice of left vs right endpoints genuinely changes the value — the Itô convention (left) is the martingale-preserving one, which is what economics/filtering need.</p>
+</blockquote>
+<hr />
+<h2>12.16 Stochastic Differential Equations (SDEs)</h2>
+<p>An <strong>SDE</strong> is an equation of the form
+$$dX_t = b(t, X_t)\, dt + \sigma(t, X_t)\, dB_t$$</p>
+<p><em>Meaning</em> (rigorously): $X_t = X_0 + \int_0^t b(s, X_s)ds + \int_0^t \sigma(s, X_s) dB_s$ (Itô integrals).</p>
+<ul>
+<li>$b$ = <strong>drift</strong> (deterministic rate of change).</li>
+<li>$\sigma$ = <strong>diffusion</strong> (volatility).</li>
+<li>Under Lipschitz growth conditions, a <strong>unique strong solution</strong> exists.</li>
+</ul>
+<p><strong>Classic examples:</strong></p>
+<ul>
+<li><strong>Geometric Brownian motion:</strong> $dS_t = \mu S_t dt + \sigma S_t dB_t$ → $S_t = S_0 e^{(\mu - \sigma^2/2)t + \sigma B_t}$ — the Black–Scholes model. Note the $-\sigma^2/2$ correction: <em>Itô's lemma, not ordinary calculus!</em></li>
+<li><strong>Ornstein–Uhlenbeck:</strong> $dX_t = \theta(\mu - X_t)dt + \sigma dB_t$ — mean-reverting.</li>
+<li><strong>Square-root (CIR):</strong> $dX_t = \kappa(\theta - X_t)dt + \sigma\sqrt{X_t} dB_t$ — interest rates, Heston volatility.</li>
+</ul>
+<hr />
+<h2>12.17 Itô's Lemma</h2>
+<p>The stochastic chain rule — the <em>most important tool in stochastic calculus</em>.</p>
+<p>For $X_t$ given by the SDE above and $f$ smooth:</p>
+<p>$$df(X_t) = f'(X_t)\, dX_t + \frac12 f''(X_t)\, (dX_t)^2$$</p>
+<p>With $(dX_t)^2 = \sigma^2(t, X_t) dt$, this becomes:</p>
+<p>$$\boxed{df(X_t) = \left[f'(X_t) b(t,X_t) + \frac12 f''(X_t)\sigma^2(t,X_t)\right] dt + f'(X_t)\sigma(t,X_t)\, dB_t}$$</p>
+<p><strong>In words:</strong> the deterministic chain rule ($f'\, dX$) plus a <em>convexity correction</em> $\frac12 f'' \sigma^2 dt$ coming from quadratic variation.</p>
+<blockquote>
+<p><strong>Example ($\ln S_t$ for GBM).</strong> $f(S) = \ln S$, $f' = 1/S$, $f'' = -1/S^2$, $\sigma(S) = \sigma S$:
+$$d\ln S_t = \frac{1}{S_t}(\mu S_t dt + \sigma S_t dB_t) - \frac12 \frac{1}{S_t^2}\sigma^2 S_t^2 dt = \left(\mu - \frac{\sigma^2}{2}\right)dt + \sigma dB_t$$
+Integrating: $\ln S_T = \ln S_0 + (\mu - \sigma^2/2)T + \sigma B_T$. <em>The $-\sigma^2/2$ is real and economically essential</em> — it's why &quot;expected return&quot; $\mu$ differs from the &quot;geometric growth rate.&quot;</p>
+</blockquote>
+<hr />
+<h2>12.18 Girsanov Theorem: Introduction</h2>
+<p><strong>Girsanov's theorem:</strong> a change of probability measure can remove drift. If $X_t = B_t + \int_0^t \theta_s ds$, there exists an equivalent measure $\tilde{P}$ (with density process $\frac{d\tilde P}{dP}\big|_{\mathcal{F}_t} = e^{-\int_0^t \theta_s dB_s - \frac12\int_0^t \theta_s^2 ds}$, itself an exponential martingale) under which $X_t$ is standard Brownian motion.</p>
+<p><em>&quot;Drift is a matter of perspective — under a cleverly chosen measure, the process becomes a martingale.&quot;</em></p>
+<blockquote>
+<p><strong>Why it matters (finance):</strong> the Black–Scholes derivation uses exactly this. Under the <strong>risk-neutral measure</strong> $\mathbb{Q}$, the discounted stock price $\tilde S_t = e^{-rt}S_t$ becomes a martingale, so option prices are $\mathbb{E}^{\mathbb Q}[\text{payoff}]$ — no need to know real-world growth rates $\mu$, only the risk-free rate $r$ and volatility $\sigma$. Girsanov is the theorem that makes risk-neutral pricing rigorous.</p>
+</blockquote>
+<hr />
+<h2>12.19 Financial Probability Models</h2>
+<p>The applied summit of this module:</p>
+<ul>
+<li><strong>Black–Scholes model:</strong> $dS_t = \mu S_t dt + \sigma S_t dB_t$. Under $\mathbb{Q}$: $dS_t = rS_t dt + \sigma S_t dB_t^{\mathbb{Q}}$.</li>
+<li><strong>European call price:</strong> $C = S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2)$,
+$$d_1 = \frac{\ln(S_0/K) + (r + \sigma^2/2)T}{\sigma\sqrt{T}}, \qquad d_2 = d_1 - \sigma\sqrt{T}$$</li>
+<li><strong>Hedging:</strong> a dynamic portfolio (delta hedging) replicates the option; no arbitrage ⇒ price = replication cost.</li>
+<li><strong>Volatility surfaces:</strong> real markets don't fit Black–Scholes exactly — smiles/skews reveal jumps, stochastic volatility (Heston), and local volatility models.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> $S_0 = 100$, $K = 105$, $r = 0.05$, $\sigma = 0.2$, $T = 1$:
+$d_1 = \frac{\ln(100/105) + (0.05 + 0.02)}{0.2} = \frac{-0.0488 + 0.07}{0.2} = 0.106$, $d_2 = 0.106 - 0.2 = -0.094$.
+$C \approx 100(0.542) - 105e^{-0.05}(0.4625) \approx 54.2 - 46.18 = 8.02$.</p>
+</blockquote>
+<hr />
+<h2>12.20 Worked Problems</h2>
+<p><strong>Problem 1.</strong> Poisson process, rate 3/min. $P(\text{3 arrivals in 2 minutes}) = \frac{e^{-6}6^3}{3!} = \frac{216e^{-6}}{6} = 36e^{-6} \approx 0.089$.</p>
+<p><strong>Problem 2.</strong> For Brownian motion: $\operatorname{Cov}(B_s, B_t) = \min(s,t)$. Verify via independent increments for $s < t$: $\operatorname{Cov}(B_s, B_t) = \operatorname{Cov}(B_s, B_s + (B_t - B_s)) = s + 0 = s$. ✓</p>
+<p><strong>Problem 3.</strong> M/M/1 with $\lambda = 4$, $\mu = 5$: $\rho = 0.8$, $L = 4$, $W = 1$ minute, $P(\text{queue empty}) = 1 - \rho = 0.2$.</p>
+<p><strong>Problem 4.</strong> Use Itô's lemma on $f(x) = x^2$ with $X_t = B_t$:</p>
+<ul>
+<li>$df = 2B_t dB_t + \frac12 \cdot 2 \cdot dt = 2B_t dB_t + dt$, so $B_t^2 = 2\int_0^t B_s dB_s + t$ ⇒ $\int_0^t B_s dB_s = (B_t^2 - t)/2$. ✓ (Check: $B_t^2 - t$ is a martingale.)</li>
+</ul>
+<p><strong>Problem 5.</strong> GBM solution check: $dS = \mu S dt + \sigma S dB$ with $S_t = S_0 e^{(\mu - \sigma^2/2)t + \sigma B_t}$ — apply Itô to $f(t, B_t) = S_0 e^{(\mu-\sigma^2/2)t + \sigma B_t}$ and confirm you recover the SDE.</p>
+<hr />
+<h2>12.21 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Using the ordinary chain rule on Brownian motion</strong> — must use Itô's lemma (the $\frac12 f''\sigma^2 dt$ term).</li>
+<li><strong>Believing $E[N_t] = \lambda t$ means arrivals happen every $1/\lambda$</strong> — exponential inter-arrival times are random.</li>
+<li><strong>Thinking Brownian paths are differentiable</strong> — they are nowhere differentiable; quadratic variation is $t$.</li>
+<li><strong>Forgetting $B_t$ has variance $t$, not $1$</strong> — volatility grows with $\sqrt{t}$.</li>
+<li><strong>Mixing real-world drift with risk-neutral drift</strong> — Girsanov changes $\mu$ to $r$.</li>
+<li><strong>Applying Little's law without stability</strong> ($\rho < 1$) — infinite queues otherwise.</li>
+</ol>
+<hr />
+<h2>12.22 Key Takeaways</h2>
+<ul>
+<li>Poisson process: independent stationary increments, Poisson counts, exponential inter-arrivals, thinning/superposition.</li>
+<li>Renewal processes: general i.i.d. inter-arrivals; long-run rate $1/E[X]$.</li>
+<li>CTMCs: generator $Q$, Kolmogorov equations, $\pi Q = 0$; birth–death processes with balance equations.</li>
+<li>Queueing: M/M/1 formulas, Little's law $L = \lambda W$.</li>
+<li>Brownian motion: continuous, nowhere differentiable, martingale, scaling $\sqrt t$.</li>
+<li>Gaussian processes: determined by mean + covariance kernel (PSD).</li>
+<li>Stationary processes, spectral density, white noise, OU process.</li>
+<li>Ergodic theorem: time averages → space averages.</li>
+<li>Markov semigroups, generators, Feynman–Kac.</li>
+<li>Itô calculus: Itô integral is a martingale, Itô isometry, quadratic variation.</li>
+<li>SDEs, GBM, Itô's lemma (the $-\sigma^2/2$ correction), Girsanov, Black–Scholes.</li>
+</ul>
+<p><strong>Next:</strong> Module 13 — Bayesian probability and decision theory.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

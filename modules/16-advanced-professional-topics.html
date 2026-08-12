@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 16: Advanced Professional Topics</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 16: Advanced Professional Topics</span><span class="spacer"></span><a href="../modules/15-computational-probability.html">&larr; Prev</a></nav>
+<main class="wrap">
+<h1>Module 16: Advanced Professional Topics</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> These are the research- and industry-level frontiers. Each topic is a full field in its own right — the module gives you the <em>big ideas</em>, the key results, and the pointers needed to dive deeper. After mastering Modules 1–15, this is your map of where professional probability lives: high-dimensional data, random structures, extremes, risk, control, causality.</p>
+</blockquote>
+<hr />
+<h2>16.1 Concentration Inequalities</h2>
+<p>Beyond Module 7's basics — the refined machinery of <em>high-dimensional</em> tail bounds.</p>
+<ul>
+<li><strong>Sub-Gaussian / sub-exponential variables:</strong> unified tail control. A mean-zero $X$ is <strong>sub-Gaussian</strong> with proxy variance $\sigma^2$ if $E[e^{tX}] \le e^{\sigma^2 t^2/2}$, giving $P(|X| \ge t) \le 2e^{-t^2/(2\sigma^2)}$.</li>
+<li><strong>Logarithmic Sobolev / Talagrand:</strong> sharper than Hoeffding in structured problems.</li>
+<li><strong>Matrix concentration:</strong> Ahlswede–Winter, Tropp's matrix Bernstein — bounds on $\|\sum A_i - E[\sum A_i]\|$ for random <em>matrices</em>; the engine of random matrix theory applications.</li>
+</ul>
+<p><strong>Effective result (Hoeffding-type for sub-Gaussians):</strong> sums of independent sub-Gaussians concentrate at rate $e^{-t^2/(2 \sum \sigma_i^2)}$ — the &quot;CLT sharpness&quot; of tail bounds.</p>
+<blockquote>
+<p><strong>Use case:</strong> &quot;Does my high-dimensional mean estimator concentrate fast enough?&quot; — the answer comes from sub-Gaussian norms, not from histogram intuition.</p>
+</blockquote>
+<hr />
+<h2>16.2 High-Dimensional Probability</h2>
+<p>As dimension $d$ grows, geometry changes radically:</p>
+<ul>
+<li><strong>Concentration of norms:</strong> for $X \sim N(0, I_d)$, $\|X\|_2 \approx \sqrt d \pm O(1)$ — the norm is <em>almost deterministic</em>. In high dimension, &quot;most of the Gaussian mass sits in a thin shell at radius $\sqrt d$.&quot;</li>
+<li><strong>Random projections (Johnson–Lindenstrauss):</strong> $O(\log n/\varepsilon^2)$ random projections approximately preserve pairwise distances.</li>
+<li><strong>Minimax rates:</strong> optimal estimation rates in high dimension (e.g., sparse regression: $\sqrt{s \log d / n}$).</li>
+<li><strong>The &quot;curse vs blessing&quot; of dimension:</strong> volume concentrates in shells and corners.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Two random points in $\mathbb{R}^{1000}$: nearly orthogonal (angle ≈ 90°) — high-dimensional geometry is unintuitive; random vectors are almost always &quot;far apart and perpendicular.&quot;</p>
+</blockquote>
+<hr />
+<h2>16.3 Empirical Processes</h2>
+<p>The study of <strong>suprema of sums of functions</strong> over function classes:</p>
+<p>$$\sup_{f \in \mathcal{F}} \left|\frac{1}{n}\sum_{i=1}^n f(X_i) - E[f(X)]\right|$$</p>
+<ul>
+<li><strong>Uniform LLN / Glivenko–Cantelli:</strong> the empirical CDF converges uniformly to the true CDF.</li>
+<li><strong>Donsker classes / CLT in function space:</strong> the empirical process converges to a Brownian bridge.</li>
+<li><strong>Complexity measures:</strong> VC dimension, Rademacher complexity, covering numbers — control how fast uniform convergence happens.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> &quot;Given $n$ samples, how uniformly close is the empirical distribution to the true one <em>for every interval at once</em>?&quot; — uniform bounds over the class of interval indicators; this is what makes nonparametric statistics rigorous.</p>
+</blockquote>
+<hr />
+<h2>16.4 Random Matrix Theory (RMT)</h2>
+<p>Eigenvalue behavior of large random matrices.</p>
+<ul>
+<li><strong>Wigner semicircle law:</strong> eigenvalues of symmetric random matrices (i.i.d. entries) concentrate in a semicircle on $[-2\sqrt n, 2\sqrt n]$-scale.</li>
+<li><strong>Marchenko–Pastur law:</strong> singular values of data matrices; the spectrum of sample covariance matrices.</li>
+<li><strong>GUE/GOE ensembles, Tracy–Widom:</strong> fluctuations of the largest eigenvalue follow the Tracy–Widom law.</li>
+<li><strong>Universality:</strong> the spectrum doesn't care about entry distributions — only moments.</li>
+</ul>
+<p><strong>Applications:</strong> wireless communications (channel capacity), high-dimensional statistics (spiked covariance models, PCA thresholds), numerical linear algebra (random preconditioning), and deep learning (initialization spectra).</p>
+<blockquote>
+<p><strong>Example.</strong> A data matrix with $n$ samples in dimension $p$ (both large): the empirical covariance's eigenvalues follow Marchenko–Pastur unless the signal is strong enough to &quot;spike&quot; out of the bulk — a sharp phase transition governs when PCA can find structure.</p>
+</blockquote>
+<hr />
+<h2>16.5 Random Graphs</h2>
+<p><strong>Erdős–Rényi model $G(n, p)$:</strong> each of the $\binom{n}{2}$ edges present independently with probability $p$.</p>
+<p><strong>Phase transitions</strong> (as $n \to \infty$):</p>
+<ul>
+<li>$p \approx 1/n$: giant component emerges (the &quot;threshold&quot; at $np = 1$).</li>
+<li>$p \approx \frac{\ln n}{n}$: graph becomes connected.</li>
+<li>$p \approx \frac{1}{n \ln n}$: tree-like components merge.</li>
+</ul>
+<p><strong>Second moment method</strong> (Paley–Zygmund, Module 7) proves threshold results for subgraph counts. <strong>Preferential attachment</strong> (Barabási–Albert) and <strong>configuration models</strong> generate heavy-tailed networks.</p>
+<blockquote>
+<p><strong>Example (connectivity threshold).</strong> For $p = c\ln n/n$: if $c > 1$, graph is connected a.s.; if $c < 1$, disconnected a.s. This sharp threshold governs epidemic models and network resilience.</p>
+</blockquote>
+<hr />
+<h2>16.6 Percolation Theory</h2>
+<p>The simplest &quot;does stuff connect&quot; model: each site/bond open with prob $p$; ask whether there is an infinite open cluster.</p>
+<ul>
+<li><strong>Critical threshold $p_c$:</strong> for $p < p_c$ all clusters are finite; for $p > p_c$ a unique infinite cluster exists.</li>
+<li><strong>On $\mathbb{Z}^2$, $p_c = 1/2$</strong> (Kesten's theorem) — the famous exact value.</li>
+<li><strong>Critical exponents</strong> exhibit <strong>universality</strong> (same values for many models), linked to conformal invariance (Smirnov) and the SLE connection.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Forest fires, oil recovery, network connectivity, and social contagion all exhibit percolation thresholds: below $p_c$ nothing percolates; above it, everything connects — a purely probabilistic phase transition.</p>
+</blockquote>
+<hr />
+<h2>16.7 Extreme Value Theory (EVT)</h2>
+<p>The distribution of <strong>maxima</strong> (Module 9, §9.10), taken seriously as an application field:</p>
+<ul>
+<li><strong>GEV / GPD:</strong> Generalized Extreme Value and Generalized Pareto (peaks-over-threshold) models.</li>
+<li><strong>Return levels:</strong> the level expected to be exceeded once per $T$ years — $x_T = \mu + \sigma(\text{GEV inverse})$ etc.</li>
+<li><strong>Tail index estimation:</strong> Hill estimator for $\alpha$ of Pareto-like tails.</li>
+<li><strong>Applications:</strong> finance (VaR), insurance (catastrophe modeling), climate (floods, heatwaves), engineering (wind loads).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Fit annual maxima of river discharge to a Gumbel; the 1-in-100-year flood level is the $0.99$ quantile of the fitted distribution — extrapolation into the extreme tail is <em>exactly</em> what EVT exists to make principled.</p>
+</blockquote>
+<hr />
+<h2>16.8 Survival Analysis</h2>
+<p>Modeling <strong>time-to-event</strong> data with censoring (patients drop out, machines not yet failed):</p>
+<ul>
+<li><strong>Survival function</strong> $S(t)$ and <strong>hazard</strong> $h(t)$ (Module 5).</li>
+<li><strong>Kaplan–Meier</strong> estimator: nonparametric survival curve under censoring.</li>
+<li><strong>Cox proportional hazards:</strong> $h(t \mid x) = h_0(t) e^{\beta^T x}$ — covariates act multiplicatively on the baseline hazard; estimated via partial likelihood.</li>
+<li><strong>Competing risks and frailty models</strong> extend to multiple event types and unobserved heterogeneity.</li>
+</ul>
+<blockquote>
+<p><strong>Example (clinical trial).</strong> 5-year survival: some patients censored at follow-up end. Kaplan–Meier + log-rank test compare treatment arms; Cox regression adjusts for age and stage — the standard evidence base in medicine.</p>
+</blockquote>
+<hr />
+<h2>16.9 Reliability Theory</h2>
+<p>The probability of <em>not failing</em> for systems over time:</p>
+<ul>
+<li><strong>Reliability block diagrams:</strong> series ($\prod r_i$), parallel ($1 - \prod (1-r_i)$), $k$-of-$n$ — Module 3, generalized.</li>
+<li><strong>Lifetime distributions:</strong> exponential, Weibull (aging), lognormal, bathtub hazard.</li>
+<li><strong>Maintenance &amp; availability:</strong> repair cycles, mean time to failure (MTTF), mean time to repair (MTTR), steady-state availability $A = \frac{\text{MTTF}}{\text{MTTF} + \text{MTTR}}$.</li>
+<li><strong>Redundancy allocation</strong> under cost constraints (optimization).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> A server cluster needs 2 of 3 machines. Each has Weibull lifetime. Reliability over mission time = $P(\text{at least 2 alive})$ computed via the binomial/order-statistics machinery — this is how launch and data-center reliability guarantees are derived.</p>
+</blockquote>
+<hr />
+<h2>16.10 Risk Measures</h2>
+<p>Quantifying <em>downside</em> risk in finance and beyond:</p>
+<ul>
+<li><strong>Value at Risk (VaR):</strong> $P(L > \text{VaR}_\alpha) \le 1-\alpha$; i.e., $\text{VaR}_\alpha = F_L^{-1}(\alpha)$ — the $\alpha$-quantile of the loss distribution.</li>
+<li><strong>Expected Shortfall (ES / CVaR):</strong> $E[L \mid L \ge \text{VaR}_\alpha]$ — average loss beyond VaR; <em>coherent</em> (subadditive, unlike VaR).</li>
+<li><strong>Coherent risk measures</strong> (Artzner et al.): axioms of monotonicity, subadditivity, positive homogeneity, translation invariance.</li>
+<li><strong>Connections:</strong> ES appears in banking regulation (FRTB); copulas (Module 6) model tail dependence for portfolio risk.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Portfolio daily P&amp;L ~ $N(10, 20^2)$ (thousands $). $\text{VaR}_{0.95} = 10 - 1.645 \times 20 \approx -22.9$ (lose at most ≈ 22.9k with 95% confidence). ES at 95% ≈ $10 - 20\times\frac{\phi(1.645)}{0.05} \approx 10 - 33.9 = -23.9$k — slightly worse, capturing the tail beyond VaR.</p>
+</blockquote>
+<hr />
+<h2>16.11 Stochastic Control</h2>
+<p>Choosing actions over time to optimize expected reward in a random environment:</p>
+<ul>
+<li><strong>Dynamic programming / Bellman equations:</strong> $V_t(x) = \max_a \{r(x,a) + \beta E[V_{t+1}(X_{t+1}) \mid x,a]\}$.</li>
+<li><strong>MDPs:</strong> states, actions, transitions, rewards; optimal policies via value/policy iteration.</li>
+<li><strong>Continuous time:</strong> Hamilton–Jacobi–Bellman (HJB) equations; linear-quadratic-Gaussian (LQG) control.</li>
+<li><strong>Reinforcement learning</strong> is stochastic control with <em>unknown</em> dynamics — explore/exploit, Q-learning, policy gradients.</li>
+</ul>
+<blockquote>
+<p><strong>Example (inventory).</strong> Order stock each week to maximize expected profit given random demand; the Bellman equation gives the optimal order-up-to level — the mathematical heart of supply-chain planning.</p>
+</blockquote>
+<hr />
+<h2>16.12 Filtering Theory</h2>
+<p>Estimating a hidden process from noisy observations online:</p>
+<ul>
+<li><strong>State-space model:</strong> $X_{t+1} = f(X_t) + w_t$ (dynamics), $Y_t = g(X_t) + v_t$ (observations).</li>
+<li><strong>Kalman filter:</strong> optimal linear filter for Gaussian linear models — closed-form recursive updates (predict + correct).</li>
+<li><strong>Particle filters:</strong> sequential importance resampling for nonlinear/non-Gaussian models.</li>
+<li><strong>Smoothing:</strong> estimate the state at <em>past</em> times given all data.</li>
+</ul>
+<blockquote>
+<p><strong>Example (GPS + IMU).</strong> The Kalman filter fuses noisy sensor data to estimate position/velocity — used in every navigation system, robotics, and tracking pipeline. Posterior mean at time $t$ is a Gaussian; prediction and update are linear algebra.</p>
+</blockquote>
+<hr />
+<h2>16.13 Bayesian Nonparametrics</h2>
+<p>Priors over infinite-dimensional objects:</p>
+<ul>
+<li><strong>Dirichlet process (DP):</strong> prior over discrete distributions; Chinese restaurant process, stick-breaking, Pólya urn representations. Posterior is a DP with atoms at observed values.</li>
+<li><strong>Gaussian processes (GP):</strong> prior over <em>functions</em> (Module 12) — regression without fixed basis.</li>
+<li><strong>Hierarchical extensions:</strong> DP mixtures, Indian buffet process (latent features), Dirichlet process mixtures for clustering with unknown number of clusters.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> DP mixture model: &quot;cluster the data but I don't know how many clusters&quot; — as data arrives, the CRP either joins an existing table or opens a new one. The number of clusters is learned, not fixed.</p>
+</blockquote>
+<hr />
+<h2>16.14 Stochastic Optimization</h2>
+<p>Optimization under randomness:</p>
+<ul>
+<li><strong>Stochastic gradient descent (SGD):</strong> $\theta_{t+1} = \theta_t - \eta_t \nabla \tilde f(\theta_t)$ with noisy gradients — converges with $\sum \eta_t = \infty$, $\sum \eta_t^2 < \infty$; the engine of deep learning.</li>
+<li><strong>Online convex optimization:</strong> regret bounds (regret grows like $\sqrt{T}$; &quot;no-regret&quot; algorithms).</li>
+<li><strong>Simulated annealing, evolutionary strategies, cross-entropy method</strong> for non-convex landscapes.</li>
+<li><strong>Stochastic approximation (Robbins–Monro):</strong> find roots of $E[f(\theta, X)] = 0$ from noisy samples.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Training a neural net: full-batch gradients are $10^6\times$ expensive; SGD on minibatches converges fast and generalizes better. The theory (convex) justifies the practice (deep).</p>
+</blockquote>
+<hr />
+<h2>16.15 Probabilistic Combinatorics</h2>
+<p>Proving existence and structure via probability (Erdős–Rényi school):</p>
+<ul>
+<li><strong>Probabilistic method:</strong> show $\Pr(\text{bad}) < 1$ ⇒ there exists a good object. (e.g., existence of graphs with no large cliques and no large independent sets.)</li>
+<li><strong>Lovász local lemma:</strong> even with many dependent &quot;bad&quot; events of small probability, avoid all simultaneously.</li>
+<li><strong>First/second moment methods</strong> (Module 7), <strong>alteration method</strong>, <strong>randomized algorithms for combinatorial problems</strong>.</li>
+</ul>
+<blockquote>
+<p><strong>Example (lower bounds in Ramsey theory).</strong> The probabilistic method shows $R(k, k) \ge 2^{k/2}$ — a random graph is &quot;uniformly messy&quot; with positive probability; explicit constructions are much harder.</p>
+</blockquote>
+<hr />
+<h2>16.16 Statistical Mechanics</h2>
+<p>Bridging probability and physics:</p>
+<ul>
+<li><strong>Gibbs measures:</strong> $P(x) \propto e^{-\beta H(x)}$ — exponential families in physics (Ising, Potts, Heisenberg models).</li>
+<li><strong>Phase transitions:</strong> sharp changes in macroscopic behavior as a parameter ($\beta$ or $p$) crosses a critical value — temperature-dependent order.</li>
+<li><strong>Free energy, partition function, entropy:</strong> $F = -\frac{1}{\beta}\ln Z$; the partition function encodes all thermodynamic quantities.</li>
+<li><strong>Techniques:</strong> high/low-temperature expansions, mean-field theory, Pirogov–Sinai theory, correlation inequalities (FKG), and rigorous results from probability (like percolation thresholds).</li>
+</ul>
+<blockquote>
+<p><strong>Example (Ising model).</strong> Ferromagnetism: below critical temperature $\beta_c$, magnetization persists (spins align); above, disorder. The same model formalizes image denoising (MRFs, Module 14) and opinion dynamics.</p>
+</blockquote>
+<hr />
+<h2>16.17 Mathematical Finance</h2>
+<p>The professional application hub (extends Module 12):</p>
+<ul>
+<li><strong>No-arbitrage &amp; martingale pricing:</strong> price = expected discounted payoff under a risk-neutral measure; completeness ⇔ unique prices.</li>
+<li><strong>Black–Scholes / Heston / jump-diffusion models:</strong> beyond constant volatility to stochastic volatility and jumps.</li>
+<li><strong>Interest-rate models:</strong> Vasicek, CIR, Hull–White, HJM framework.</li>
+<li><strong>Risk &amp; portfolios:</strong> mean–variance (Markowitz), CAPM, VaR/ES (Module 16.10), factor models.</li>
+<li><strong>Numerical methods:</strong> binomial trees, Monte Carlo for path-dependent options, finite differences, characteristic-function pricing (Fourier inversion).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> A barrier option's price has no closed form in general — simulate $10^6$ paths of the risk-neutral GBM, average the discounted payoffs, and you have a Monte Carlo price with CLT-standard error. This is how desks price exotic derivatives.</p>
+</blockquote>
+<hr />
+<h2>16.18 Queueing Theory</h2>
+<p>The theory of waiting lines, at professional depth:</p>
+<ul>
+<li><strong>G/G/c approximations:</strong> Kingman's formula: $W_q \approx \frac{\rho}{1-\rho}\cdot\frac{c_a^2 + c_s^2}{2\mu}$ — waiting time grows with utilization and variability.</li>
+<li><strong>Heavy-traffic limits (Halfin–Whitt):</strong> as $\rho \to 1$, scaled queues converge to reflected Brownian motion — the &quot;diffusion approximation&quot; of queues.</li>
+<li><strong>Networks of queues (Jackson networks):</strong> product-form stationary distributions; Burke's theorem (departures from M/M/1 are Poisson).</li>
+<li><strong>Scheduling and load balancing:</strong> processor sharing, power-of-two-choices (bins with $d$ choices concentrate).</li>
+</ul>
+<blockquote>
+<p><strong>Example (call center staffing).</strong> Erlang-C formula computes the probability a caller waits, given arrival rate, service rate, and agents — the foundation of staffing decisions in every contact center.</p>
+</blockquote>
+<hr />
+<h2>16.19 Network Probability</h2>
+<p>Probability on complex networks:</p>
+<ul>
+<li><strong>Spectral methods:</strong> graph Laplacians, eigenvalues and mixing (Module 11), community detection via modularity.</li>
+<li><strong>Random walk centrality, PageRank:</strong> the stationary distribution of a modified random walk ranks web pages.</li>
+<li><strong>Epidemic/contagion models on networks:</strong> SIR dynamics, epidemic thresholds $\propto \frac{1}{\lambda_{\max}(\text{adjacency})}$.</li>
+<li><strong>Network resilience:</strong> percolation (16.6) on real topologies; cascading failure models.</li>
+</ul>
+<blockquote>
+<p><strong>Example (PageRank).</strong> The stationary distribution of a random surfer (with teleportation) — $r = \alpha A r + (1-\alpha)/n$ — is what Google's ranking started from. Network probability in production.</p>
+</blockquote>
+<hr />
+<h2>16.20 Causal Inference Probability Foundations</h2>
+<p>From correlation to <strong>causation</strong>:</p>
+<ul>
+<li><strong>Structural causal models (SCM):</strong> $X = f(PA, U)$ with exogenous noise $U$; interventions = surgery on the model (do-calculus).</li>
+<li><strong>Potential outcomes / counterfactuals:</strong> $Y(x)$ for treatment $x$; ATE = $E[Y(1) - Y(0)]$.</li>
+<li><strong>Identifiability:</strong> when can $P(Y(x))$ be estimated from observational data? Randomized trials give it directly; observational data needs conditions (no unmeasured confounding, positivity, consistency).</li>
+<li><strong>Graphs &amp; tests:</strong> d-separation for conditional independence; back-door adjustment; instrumental variables; front-door criterion.</li>
+<li><strong>Estimation methods:</strong> IPW (inverse probability weighting), matching, doubly robust estimators, G-computation.</li>
+</ul>
+<blockquote>
+<p><strong>Example (back-door adjustment).</strong> To estimate the effect of smoking on health with confounder $Z$ (age): $P(\text{ill} \mid do(\text{smoke})) = \sum_z P(\text{ill} \mid \text{smoke}, z) P(z)$ — causal quantity estimated from observational data, <em>if</em> all confounders are measured.</p>
+</blockquote>
+<hr />
+<h2>16.21 How to Continue From Here</h2>
+<p><strong>For each topic above, the professional path is:</strong></p>
+<ol>
+<li>Read a survey or a focused chapter (e.g., Vershynin for high-dim probability, Durrett/Resnick for EVT, Norris for CTMCs, Øksendal for stochastic calculus).</li>
+<li>Reproduce the key proofs by hand (semicircle law, threshold of connectivity, Girsanov, Feynman–Kac).</li>
+<li>Implement the algorithms (MCMC, bootstrap, Kalman, simulation) and check against theory.</li>
+<li>Apply to real data (survival, queues, finance, networks) — theory only &quot;bites&quot; when you compute.</li>
+</ol>
+<p><strong>The unified theme:</strong> every topic above is <em>probability plus a structure</em> — geometry (high-dim), matrices, graphs, time, decisions, causality. Master the core language (Modules 1–15), then add the structure of your field.</p>
+<hr />
+<h2>16.22 Key Takeaways</h2>
+<ul>
+<li>Concentration: sub-Gaussian/exp machinery + matrix bounds; the backbone of high-dim analysis.</li>
+<li>High dimension: norm concentration, projections, minimax rates.</li>
+<li>Empirical processes: uniform LLN, Donsker, VC/Rademacher complexity.</li>
+<li>Random matrices: semicircle, Marchenko–Pastur, Tracy–Widom, universality.</li>
+<li>Random graphs &amp; percolation: sharp thresholds and phase transitions.</li>
+<li>EVT, survival, reliability: the professional &quot;tail and time-to-event&quot; toolkit.</li>
+<li>Risk measures: VaR vs coherent ES.</li>
+<li>Stochastic control, filtering (Kalman), Bayesian nonparametrics (DP, GP).</li>
+<li>Stochastic optimization (SGD), probabilistic combinatorics, statistical mechanics.</li>
+<li>Finance, queues, networks, and causality: probability in production.</li>
+</ul>
+<p><strong>Congratulations — you now have the map of professional probability. Go compute.</strong></p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

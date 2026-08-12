@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 15: Computational Probability</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 15: Computational Probability</span><span class="spacer"></span><a href="../modules/14-information-entropy-and-probabilistic-modeling.html">&larr; Prev</a><a href="../modules/16-advanced-professional-topics.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 15: Computational Probability</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> Many probability problems — especially Bayesian posteriors, high-dimensional integrals, and stochastic processes — cannot be solved with pen and paper. <strong>Simulation and Monte Carlo methods</strong> replace exact math with randomness: run many random trials and let averages estimate the answers. This module covers sampling (how to draw random values from a distribution), Monte Carlo estimation, and the big one: <strong>MCMC</strong> (Markov Chain Monte Carlo), which makes modern Bayesian statistics possible.</p>
+</blockquote>
+<hr />
+<h2>15.1 Simulation of Random Variables</h2>
+<p>Computers generate <strong>pseudo-random</strong> uniform numbers $U \sim \text{Unif}(0,1)$ (deterministic but statistically uniform). Every other random variable is built from these.</p>
+<p><strong>Recipe:</strong></p>
+<ol>
+<li>Draw $U_1, U_2, \ldots \sim \text{Unif}(0,1)$.</li>
+<li>Transform them (inverse transform, Box–Muller, composition, rejection...) to get the target distribution.</li>
+</ol>
+<blockquote>
+<p><strong>Example.</strong> Bernoulli($p$): $X = 1$ if $U < p$ else $0$. Binomial($n, p$) = sum of $n$ Bernoullis. Poisson($\lambda$): sum exponentials until exceeding 1 (or use Knuth's algorithm). Normal: Box–Muller $\sqrt{-2\ln U_1}\cos(2\pi U_2)$.</p>
+</blockquote>
+<hr />
+<h2>15.2 Inverse Transform Sampling</h2>
+<p>The master technique for any distribution with a tractable quantile function $F^{-1}$:</p>
+<p>$$X = F^{-1}(U), \qquad U \sim \text{Unif}(0,1)$$</p>
+<p><strong>Why it works:</strong> if $U \sim \text{Unif}(0,1)$, then $P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x)$.</p>
+<blockquote>
+<p><strong>Example.</strong> Exponential: $F(x) = 1 - e^{-\lambda x}$, so $F^{-1}(u) = -\frac{\ln(1-u)}{\lambda}$. Sample: $X = -\frac{\ln U}{\lambda}$ (using $1-U$ vs $U$ doesn't matter).</p>
+<p><strong>Example.</strong> Discrete: split $[0,1)$ into segments of length $p_k$; $U$ falls into the segment corresponding to its value. This is how categorical samplers work.</p>
+</blockquote>
+<p><strong>Limitation:</strong> you need $F^{-1}$ in closed form. Normal, gamma, etc., need other methods.</p>
+<hr />
+<h2>15.3 Rejection Sampling</h2>
+<p>For densities $f$ you can evaluate but not sample directly. Use an easy <strong>proposal</strong> density $g$ with $f(x) \le M g(x)$ for all $x$ (the &quot;envelope&quot;).</p>
+<p><strong>Algorithm:</strong></p>
+<ol>
+<li>Draw $Y \sim g$, $U \sim \text{Unif}(0,1)$.</li>
+<li>Accept $Y$ if $U \le \frac{f(Y)}{M g(Y)}$; else reject and repeat.</li>
+</ol>
+<p><strong>Acceptance probability:</strong> $P(\text{accept}) = 1/M$. The expected number of draws is $M$ — so you want $M$ close to 1 (tight envelope).</p>
+<blockquote>
+<p><strong>Example (sample a normal from Cauchy-like tails).</strong> To sample from a distribution with heavy tails (e.g., a t-density) using a Cauchy envelope, compute the ratio; reject when the ratio is small. Higher-dimension generalizations become inefficient — a key reason MCMC exists.</p>
+</blockquote>
+<p><strong>Bayesian view:</strong> rejection sampling can sample from $p(\theta \mid \mathcal{D}) \propto p(\theta)p(\mathcal{D}\mid\theta)$ using the prior as envelope — but this fails badly when data is informative.</p>
+<hr />
+<h2>15.4 Importance Sampling</h2>
+<p>Estimates expectations without drawing from the target. To estimate $E_f[h(X)] = \int h(x)f(x)dx$, draw from a proposal $g$ and reweight:</p>
+<p>$$E_f[h(X)] = E_g\left[h(X)\frac{f(X)}{g(X)}\right] \approx \frac{1}{n}\sum_{i=1}^n h(X_i)\, w_i, \qquad w_i = \frac{f(X_i)}{g(X_i)}$$</p>
+<p><strong>Weights</strong> $w_i$ = importance weights; normalization of weights yields the <strong>self-normalized</strong> estimate.</p>
+<blockquote>
+<p><strong>Example.</strong> Estimate $P(X > 5)$ for $X \sim N(0,1)$ (rare event!). Proposal: $N(4,1)$ (concentrates mass near 5). Reweight with $w_i = \frac{\phi(x_i)}{\frac{1}{\sqrt{2\pi}}e^{-(x_i-4)^2/2}}$. The rare-event probability becomes a manageable weighted average — variance reduction through clever choice of $g$.</p>
+</blockquote>
+<p><strong>Why it matters:</strong> it's the foundation of particle filtering, and the &quot;proposal–weight&quot; pattern recurs throughout computational statistics.</p>
+<hr />
+<h2>15.5 Monte Carlo Methods</h2>
+<p><strong>Monte Carlo</strong> = estimating quantities by simulating randomness and averaging.</p>
+<p>$$\theta = E[f(X)] \approx \hat\theta_n = \frac{1}{n}\sum_{i=1}^n f(X_i), \qquad X_i \text{ i.i.d. from the model}$$</p>
+<ul>
+<li><strong>Unbiased:</strong> $E[\hat\theta_n] = \theta$.</li>
+<li><strong>Converges</strong> by the LLN; by the CLT, $\hat\theta_n \approx N(\theta, \sigma^2/n)$ where $\sigma^2 = \operatorname{Var}(f(X))$.</li>
+<li><strong>Error:</strong> standard error $\approx \sigma/\sqrt{n}$ — 10× more samples give 10× more accuracy in variance, but only $\sqrt{10} \approx 3.16\times$ in standard error.</li>
+</ul>
+<blockquote>
+<p><strong>Example (Buffon's needle / $\pi$).</strong> Throw $n$ points uniformly into $[-1,1]^2$; estimate $\pi \approx 4 \times \frac{\text{points in unit circle}}{n}$. With $n = 10^6$, error $\approx \frac{\sqrt{\pi(4-\pi)}}{\sqrt{n}}/4 \approx 0.001$.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example (integral).</strong> $\int_0^1 e^{-x^2}dx \approx \frac{1}{n}\sum e^{-U_i^2}$. No closed form needed.</p>
+</blockquote>
+<p><strong>When Monte Carlo wins:</strong> high-dimensional integrals (grid methods explode), complex dependencies, intractable normalizing constants.</p>
+<hr />
+<h2>15.6 Markov Chain Monte Carlo (MCMC)</h2>
+<p><strong>The problem:</strong> in Bayesian inference you need $p(\theta \mid \mathcal{D}) \propto p(\theta)L(\theta)$, but the normalizing constant $Z = \int p(\theta)L(\theta)d\theta$ is intractable. Direct sampling (rejection/importance) collapses in high dimensions.</p>
+<p><strong>MCMC idea:</strong> build a Markov chain whose <strong>stationary distribution is the target</strong> $\pi$. Run the chain; after burn-in, samples are (approximately) from $\pi$. Then any expectation $E_\pi[f]$ is estimated by the chain average — justified by ergodicity (Module 11).</p>
+<p><strong>Requirements:</strong> irreducibility (can reach everywhere), aperiodicity, positive recurrence, and detailed balance (reversibility) suffices:
+$$\pi(i)\, Q(i \to j) = \pi(j)\, Q(j \to i)$$</p>
+<blockquote>
+<p><strong>Example (Metropolis on a grid).</strong> Target $\pi$ on $\{1,\ldots,n\}$, proposal = step ±1. Accept moves to raise probability, reject with appropriate probability to keep balance. Over time the histogram of visited states ≈ $\pi$.</p>
+</blockquote>
+<hr />
+<h2>15.7 Metropolis–Hastings Algorithm</h2>
+<p>The workhorse. Target $\pi$, proposal $q(y \mid x)$.</p>
+<p><strong>Algorithm:</strong></p>
+<ol>
+<li>Start at $x_0$.</li>
+<li>For each step: propose $y \sim q(\cdot \mid x_t)$.</li>
+<li>Compute acceptance ratio:
+$$\alpha(x_t, y) = \min\left(1, \frac{\pi(y)\, q(x_t \mid y)}{\pi(x_t)\, q(y \mid x_t)}\right)$$</li>
+<li>With probability $\alpha$: $x_{t+1} = y$; else $x_{t+1} = x_t$.</li>
+</ol>
+<p><strong>Why it works:</strong> the chain has $\pi$ as its stationary distribution (detailed balance). Crucially, only the <em>ratio</em> $\pi(y)/\pi(x)$ appears — the intractable normalizing constant cancels!</p>
+<p><strong>Tuning:</strong> the proposal step size matters. Too big → low acceptance (chain sticks); too small → slow exploration. Rule of thumb: target acceptance ≈ 0.23 (high-d) / 0.44 (low-d).</p>
+<blockquote>
+<p><strong>Example (sampling a Beta posterior).</strong> Target $\pi(\theta) \propto \theta^{a+k-1}(1-\theta)^{b+n-k-1}$. Proposal $\theta' \sim N(\theta, s^2)$ clipped to $(0,1)$. Accept with the ratio — the chain walks through the posterior, visiting states proportional to their probability.</p>
+</blockquote>
+<hr />
+<h2>15.8 Gibbs Sampling</h2>
+<p>Specialize MH when <strong>full conditionals</strong> $p(x_j \mid x_{\setminus j})$ are easy to sample. Update each coordinate in turn:</p>
+<ol>
+<li>Initialize $x^{(0)}$.</li>
+<li>For each sweep: for $j = 1..d$, sample
+$$x_j^{(t+1)} \sim p(x_j \mid x_1^{(t+1)}, \ldots, x_{j-1}^{(t+1)}, x_{j+1}^{(t)}, \ldots, x_d^{(t)})$$</li>
+</ol>
+<p>Every step has acceptance probability 1 (the full conditional <em>is</em> the optimal proposal). After burn-in, samples come from the joint $\pi$.</p>
+<blockquote>
+<p><strong>Example (bivariate normal).</strong> $p(x, y) = N((0,0), \Sigma)$. Full conditionals are normal:
+$x \mid y \sim N(\rho y, 1-\rho^2)$, $y \mid x \sim N(\rho x, 1-\rho^2)$. Iterate — the sampled pairs trace out the joint normal.</p>
+<p><strong>Bayesian use:</strong> in a regression with prior on weights and variance, alternately sample weights given variance and variance given weights — both are conjugate and easy. This is how Gibbs powers hierarchical models, LDA, and mixed models.</p>
+</blockquote>
+<hr />
+<h2>15.9 Hamiltonian Monte Carlo (HMC)</h2>
+<p>HMC accelerates exploration using <strong>gradient information</strong>. Treat the target as an energy landscape; simulate a &quot;particle&quot; with momentum to glide through the space.</p>
+<ul>
+<li>Introduce auxiliary momentum $p \sim N(0, M)$; the joint is $e^{-H}$ with Hamiltonian $H(x,p) = -\log\pi(x) + \frac12 p^T M^{-1}p$.</li>
+<li>Use leapfrog integrator steps; then Metropolis-correct the discretization error.</li>
+<li><strong>Properties:</strong> suppresses random-walk behavior, scales to high dimensions, fewer correlated samples.</li>
+</ul>
+<p><strong>This is the algorithm behind Stan and modern Bayesian software</strong> (with NUTS, the no-U-turn sampler, an adaptive variant).</p>
+<blockquote>
+<p><strong>Intuition:</strong> instead of a random walk that lingers (like MH), HMC &quot;rolls a ball&quot; over the log-posterior — long jumps toward regions of high probability, with acceptance near 1.</p>
+</blockquote>
+<hr />
+<h2>15.10 Bootstrap Methods</h2>
+<p><strong>Bootstrap</strong> = resample your data with replacement to quantify uncertainty without parametric assumptions.</p>
+<ul>
+<li><strong>Sample:</strong> draw $B$ bootstrap samples of size $n$ (with replacement) from the data.</li>
+<li><strong>Recompute the statistic</strong> $\hat\theta^*_b$ for each.</li>
+<li><strong>Standard error / CI:</strong> from the spread of $\hat\theta^*_b$ (percentiles give a bootstrap confidence interval).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Median of a skewed dataset: sample median has unknown theory; bootstrap it. 10,000 resamples → histogram of medians → 95% percentile interval. No formula needed.</p>
+<p><strong>Why it works:</strong> the empirical distribution is a consistent estimate of the true distribution (Glivenko–Cantelli), so resampling mimics the sampling process.</p>
+</blockquote>
+<hr />
+<h2>15.11 Variance Reduction Techniques</h2>
+<p>The Monte Carlo error is $\sigma/\sqrt{n}$; variance reduction is cheaper than more samples.</p>
+<ul>
+<li><strong>Antithetic variates:</strong> pair samples $U$ and $1-U$ (negatively correlated) — halves variance for monotone $f$.</li>
+<li><strong>Control variates:</strong> use a correlated, known-expectation variable $C$: estimate $\theta - b(C - E[C])$.</li>
+<li><strong>Stratified sampling:</strong> partition the space, sample proportionally within each stratum — ensures coverage of rare regions.</li>
+<li><strong>Importance sampling:</strong> draw where the integrand is large (§15.4).</li>
+<li><strong>Rao–Blackwellization:</strong> replace estimators by their conditional expectation given a sufficient statistic (variance shrinks).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Estimating $\int_0^1 e^{x} dx \approx 1.718$: plain MC uses $e^{U}$ (variance ≈ 0.242); using the control variate $C = U$ with $E[C] = 1/2$ and $b \approx 1.72$ (its covariance ratio) cuts variance to ≈ 0.02 — a 10× reduction.</p>
+</blockquote>
+<hr />
+<h2>15.12 Probabilistic Programming</h2>
+<p><strong>Probabilistic programming languages (PPLs)</strong> let you <em>declare</em> a model and automatically run inference:</p>
+<ul>
+<li>Model code: priors + likelihood (a generative program).</li>
+<li>Inference engine: picks the algorithm (MCMC/HMC, variational, message passing) and handles the plumbing.</li>
+</ul>
+<p><strong>Examples:</strong> Stan, PyMC, NumPyro, TensorFlow Probability, Anglican, Gen.</p>
+<blockquote>
+<p><strong>Example (PyMC-flavored).</strong> A beta-binomial model: <code>theta ~ Beta(2, 2)</code>; <code>data ~ Binomial(n, theta)</code>. Run NUTS → posterior samples for $\theta$. The user writes the model, not the inference machinery.</p>
+</blockquote>
+<p><strong>Advantages:</strong> fast prototyping, correct-by-construction inference, reusable building blocks, GPU-vectorized sampling.</p>
+<hr />
+<h2>15.13 Randomized Algorithms</h2>
+<p>Algorithms whose correctness or running time is <em>probabilistic</em> — faster or simpler than deterministic alternatives:</p>
+<ul>
+<li><strong>Monte Carlo algorithms:</strong> may err with bounded probability (e.g., Miller–Rabin primality test — composites claimed prime with prob &lt; $4^{-k}$).</li>
+<li><strong>Las Vegas algorithms:</strong> always correct, random time (e.g., randomized quicksort — worst-case avoided with high probability).</li>
+</ul>
+<p><strong>Analysis toolkit (from Module 7):</strong> union bound, Chernoff/Hoeffding bounds, martingale inequalities, random matrix results.</p>
+<blockquote>
+<p><strong>Example (Freivalds' matrix check).</strong> To verify $AB = C$, pick random $v \in \{0,1\}^n$ and test $A(Bv) = Cv$ — $O(n^2)$ instead of $O(n^3)$. If $AB \ne C$, the test fails with probability ≥ 1/2; repeat 50 times → error &lt; $2^{-50}$. This is how streaming verification works in practice.</p>
+</blockquote>
+<hr />
+<h2>15.14 Worked Problems</h2>
+<p><strong>Problem 1.</strong> Sample $X \sim \text{Exp}(2)$ via inverse transform: $X = -\frac{1}{2}\ln(1-U)$. Verify: $P(X \le x) = P(-\frac12\ln(1-U) \le x) = P(U \le 1 - e^{-2x}) = 1 - e^{-2x}$. ✓</p>
+<p><strong>Problem 2.</strong> Monte Carlo estimate of $\int_0^1 \sqrt{x}\, dx = \frac23$: average $\sqrt{U_i}$ over $n$ draws; standard error $\sigma/\sqrt{n}$ with $\sigma^2 = \operatorname{Var}(\sqrt{U}) = \frac13 - \frac{4}{9} = \frac{1}{9}$.</p>
+<p><strong>Problem 3.</strong> Rejection sampling normal using Laplace proposal: work out $M$ such that $\phi(x) \le M g(x)$. For $\text{Laplace}(0,1)$, $M = \sqrt{2e/\pi} \approx 1.32$, acceptance ≈ 0.76.</p>
+<p><strong>Problem 4.</strong> Metropolis for $\pi(\theta) \propto \theta^3(1-\theta)^5$ (Beta(4,6)) with proposal $N(\theta, 0.05^2)$: the acceptance ratio is $\frac{\theta'^3(1-\theta')^5}{\theta^3(1-\theta)^5}$ — implement and verify the chain's histogram matches Beta(4,6).</p>
+<p><strong>Problem 5.</strong> Bootstrap CI for the mean of a small skewed sample $\{1,2,3,100\}$: resample 10,000 times; the 2.5%–97.5% percentile interval captures the uncertainty in the mean without assuming normality.</p>
+<hr />
+<h2>15.15 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Using inverse transform when $F^{-1}$ isn't available</strong> — that's what rejection/Gibbs/HMC are for.</li>
+<li><strong>Forgetting burn-in</strong> — the first samples reflect the start, not $\pi$.</li>
+<li><strong>Using correlated MCMC samples as if independent</strong> — account for autocorrelation (effective sample size).</li>
+<li><strong>Choosing a proposal badly</strong> — acceptance too low or high both hurt; tune it.</li>
+<li><strong>Using importance weights without normalization</strong> when the target is unnormalized.</li>
+<li><strong>Claiming &quot;Monte Carlo error shrinks like $1/n$&quot;</strong> — it shrinks like $1/\sqrt{n}$; variance like $1/n$.</li>
+</ol>
+<hr />
+<h2>15.16 Key Takeaways</h2>
+<ul>
+<li>Everything starts from uniform random numbers; inverse transform is the master recipe.</li>
+<li>Rejection sampling: envelope + accept/reject; importance sampling: reweight proposals.</li>
+<li>Monte Carlo: averages → expectations; error $\propto \sigma/\sqrt{n}$; great in high dimensions.</li>
+<li>MCMC: build a chain with the target as its stationary distribution; Metropolis–Hastings needs only ratios; Gibbs samples full conditionals; HMC uses gradients.</li>
+<li>Bootstrap: resample data to estimate uncertainty nonparametrically.</li>
+<li>Variance reduction: antithetic/control/stratified/importance — cheaper than more samples.</li>
+<li>Probabilistic programming automates modeling + inference.</li>
+<li>Randomized algorithms: bounded-error (Monte Carlo type) and always-correct (Las Vegas).</li>
+</ul>
+<p><strong>Next:</strong> Module 16 — Advanced professional topics and research frontiers.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

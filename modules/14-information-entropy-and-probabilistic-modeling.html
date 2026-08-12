@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 14: Information Entropy And Probabilistic Modeling</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 14: Information Entropy And Probabilistic Modeling</span><span class="spacer"></span><a href="../modules/13-bayesian-probability-and-decision-theory.html">&larr; Prev</a><a href="../modules/15-computational-probability.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 14: Information, Entropy, and Probabilistic Modeling</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> &quot;How much uncertainty is in a distribution?&quot; &quot;How different are two distributions?&quot; &quot;How much does one variable tell me about another?&quot; These questions define <strong>information theory</strong>, invented by Claude Shannon in 1948. The tools — entropy, cross-entropy, KL divergence, mutual information — are now the lingua franca of machine learning (loss functions), statistics (model selection), and communications. This module then builds structured probabilistic models: exponential families, graphical models, HMMs, and Markov random fields.</p>
+</blockquote>
+<hr />
+<h2>14.1 Self-Information</h2>
+<p>The <strong>information content</strong> (surprise) of an outcome with probability $p$:</p>
+<p>$$h(x) = -\log_2 p(x)$$</p>
+<ul>
+<li>Rare events carry more information (baseball anomaly &quot;surprises&quot; more than the usual outcome).</li>
+<li><strong>Base:</strong> $\log_2$ → units of <strong>bits</strong>; $\ln$ → <strong>nats</strong>.</li>
+</ul>
+<p><strong>Axiomatic requirements:</strong> information is additive for independent events, decreases with probability, continuous. These force the log form. That's why a fair coin flip = 1 bit: $-\log_2(1/2) = 1$.</p>
+<blockquote>
+<p><strong>Example.</strong> &quot;It rained today&quot; in a desert ($p = 0.01$): $-\log_2 0.01 \approx 6.64$ bits. In a rainforest ($p = 0.9$): 0.15 bits.</p>
+</blockquote>
+<hr />
+<h2>14.2 Entropy</h2>
+<p>The <strong>entropy</strong> is the expected surprise — the average number of bits to optimally encode outcomes from $p$:</p>
+<p>$$\boxed{H(X) = H(p) = -\sum_x p(x)\log_2 p(x)}$$</p>
+<p><strong>Properties:</strong></p>
+<ul>
+<li>$H \ge 0$; $H = 0$ iff $X$ is deterministic (no uncertainty).</li>
+<li><strong>Maximized by uniform:</strong> $H \le \log_2 |\mathcal{X}|$, equality iff uniform.</li>
+<li>Additive for independent variables: $H(X,Y) = H(X) + H(Y)$.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> Coin: $H = -\frac12\log\frac12 - \frac12\log\frac12 = 1$ bit. Biased $p = 0.9$: $H = -0.9\log_2 0.9 - 0.1\log_2 0.1 \approx 0.469$ bits — less uncertainty.</p>
+<p><strong>Interpretation:</strong> the minimum average number of bits needed to encode outcomes (Shannon source coding theorem) is $H(X)$. A fair coin needs 1 bit; a 0.9-biased coin can be compressed to ~0.47 bits on average.</p>
+</blockquote>
+<p><strong>Joint and conditional entropy:</strong>
+$$H(X, Y) = -\sum_{x,y} p(x,y)\log p(x,y), \qquad H(X \mid Y) = -\sum p(x,y)\log p(x \mid y)$$</p>
+<p><strong>Chain rule:</strong> $H(X, Y) = H(X) + H(Y \mid X)$.</p>
+<p><strong>Continuous case (differential entropy):</strong> $h(X) = -\int f(x)\log f(x)\, dx$ — <em>can be negative</em> (unlike discrete). Used for Gaussians: $h(N(\mu,\sigma^2)) = \frac12\ln(2\pi e\sigma^2)$.</p>
+<hr />
+<h2>14.3 Cross-Entropy</h2>
+<p>$$H(p, q) = -\sum_x p(x)\log q(x)$$</p>
+<p>The average number of bits needed to encode data drawn from $p$ using the (possibly wrong) code/optimized model $q$.</p>
+<p><strong>Facts:</strong></p>
+<ul>
+<li>$H(p,q) \ge H(p)$ with equality iff $q = p$ (Gibbs inequality).</li>
+<li>Cross-entropy = entropy + KL divergence: $H(p,q) = H(p) + D_{KL}(p \| q)$.</li>
+</ul>
+<blockquote>
+<p><strong>Why ML uses it:</strong> training classifiers minimizes <strong>cross-entropy loss</strong> $-\frac{1}{n}\sum_i \log q(y_i \mid x_i)$ — exactly the empirical cross-entropy between the true labels and model probabilities. Minimizing it ≈ minimizing KL (since $H(p)$ is fixed).</p>
+</blockquote>
+<hr />
+<h2>14.4 KL Divergence (Relative Entropy)</h2>
+<p>$$\boxed{D_{KL}(p \,\|\, q) = \sum_x p(x)\log\frac{p(x)}{q(x)}}$$</p>
+<p><strong>Interpretation:</strong> the &quot;extra cost&quot; (in bits) of using $q$ to encode $p$-distributed data — a measure of how different $q$ is from $p$.</p>
+<p><strong>Properties:</strong></p>
+<ul>
+<li><strong>Non-negativity:</strong> $D_{KL}(p \| q) \ge 0$, equality iff $p = q$ (Gibbs / Jensen inequality).</li>
+<li><strong>Not symmetric:</strong> $D_{KL}(p\|q) \ne D_{KL}(q\|p)$ in general — it's a <em>divergence</em>, not a distance.</li>
+<li>Not a metric (no symmetry, no triangle inequality).</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> $p$ = fair coin (0.5, 0.5), $q$ = biased (0.9, 0.1):
+$$D_{KL}(p\|q) = 0.5\log_2\frac{0.5}{0.9} + 0.5\log_2\frac{0.5}{0.1} \approx 0.510$$
+$$D_{KL}(q\|p) = 0.9\log_2\frac{0.9}{0.5} + 0.1\log_2\frac{0.1}{0.5} \approx 0.737$$
+Asymmetry is visible.</p>
+</blockquote>
+<p><strong>Continuous:</strong> $D_{KL}(p\|q) = \int p(x)\log\frac{p(x)}{q(x)}dx$. For two normals: $D_{KL}(N(\mu_1,\sigma_1^2)\|N(\mu_2,\sigma_2^2)) = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1-\mu_2)^2}{2\sigma_2^2} - \frac12$.</p>
+<p><strong>Uses:</strong> ELBO in variational inference, VAEs, model selection, information criteria.</p>
+<hr />
+<h2>14.5 Mutual Information</h2>
+<p>$$\boxed{I(X; Y) = D_{KL}(p(x,y) \,\|\, p(x)p(y)) = H(X) - H(X \mid Y)}$$</p>
+<p>How much $Y$ reduces uncertainty about $X$ (symmetric).</p>
+<p><strong>Equivalent forms:</strong></p>
+<ul>
+<li>$I(X;Y) = H(X) + H(Y) - H(X,Y)$.</li>
+<li>$I(X;Y) = \sum_{x,y} p(x,y)\log\frac{p(x,y)}{p(x)p(y)}$.</li>
+</ul>
+<p><strong>Properties:</strong></p>
+<ul>
+<li>$I \ge 0$; $I = 0$ iff $X, Y$ <strong>independent</strong> — the <em>most general</em> dependence detector (catches any nonlinear relationship, unlike Pearson correlation).</li>
+<li>$I \le \min(H(X), H(Y))$.</li>
+</ul>
+<p><strong>Conditional mutual information:</strong> $I(X;Y \mid Z) = H(X\mid Z) - H(X\mid Y,Z)$.</p>
+<blockquote>
+<p><strong>Example.</strong> $X$ = weather, $Y$ = umbrella use. If $Y$ perfectly predicts $X$, $I = H(X)$. If independent, $I = 0$. Mutual information generalizes correlation to arbitrary dependence.</p>
+</blockquote>
+<p><strong>Data processing inequality:</strong> if $X \to Y \to Z$ (Markov), then $I(X; Z) \le I(X; Y)$ — &quot;processing can't create information.&quot;</p>
+<hr />
+<h2>14.6 Maximum Entropy Principle</h2>
+<p>Among all distributions consistent with known constraints, choose the one with <strong>maximum entropy</strong> — the &quot;least presumptuous&quot; distribution that respects the constraints.</p>
+<table>
+<thead>
+<tr>
+<th>Constraints</th>
+<th>Max-entropy distribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None (support known)</td>
+<td>Uniform</td>
+</tr>
+<tr>
+<td>Known mean</td>
+<td>Exponential</td>
+</tr>
+<tr>
+<td>Known mean and variance</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>Known mean (non-negative)</td>
+<td>Geometric (discrete) / Exponential (continuous)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Example.</strong> You know a process has mean 10 and variance 4 but nothing else → model it as $N(10, 4)$: it's the maximum-entropy choice, hence the &quot;default&quot; and the reason normals appear everywhere.</p>
+</blockquote>
+<p><strong>Principle of minimum entropy:</strong> on the Bayesian side, choose the <em>prior</em> closest to a reference distribution subject to constraints — connecting MaxEnt to Bayes and exponential families.</p>
+<hr />
+<h2>14.7 Exponential Families</h2>
+<p>A family of distributions with density</p>
+<p>$$p(x \mid \theta) = h(x) \exp\{\theta^T T(x) - A(\theta)\}$$</p>
+<ul>
+<li>$\theta$: natural parameters.</li>
+<li>$T(x)$: sufficient statistics.</li>
+<li>$A(\theta)$: log-partition function (normalizer; $e^{A(\theta)} = \int h(x)e^{\theta^T T(x)}dx$).</li>
+</ul>
+<p><strong>Members:</strong> Bernoulli, Binomial, Poisson, Geometric, Exponential, Gamma, Beta, Normal, Multinomial — almost every distribution you've met. (Non-members: uniform on $[0,\theta]$, $t$-distribution, mixture distributions.)</p>
+<p><strong>Beautiful facts:</strong></p>
+<ul>
+<li>$E[T(X)] = \nabla A(\theta)$; $\operatorname{Cov}(T(X)) = \nabla^2 A(\theta)$ — moments come from derivatives of $A$.</li>
+<li><strong>Conjugate priors exist in the same family</strong> (the source of Module 13's conjugacy!).</li>
+<li>Maximum entropy distributions <strong>are</strong> exponential families (§14.6 — the constraints specify the sufficient statistics).</li>
+<li>MLE is consistent and efficient; the natural-gradient updates make them the workhorses of GLMs (logistic/Poisson/linear regression all live here).</li>
+</ul>
+<blockquote>
+<p><strong>Example (Bernoulli as exponential family).</strong> $p(x\mid\theta) = \theta^x(1-\theta)^{1-x} = \exp\{x\ln\frac{\theta}{1-\theta} + \ln(1-\theta)\}$ with $T(x) = x$, $A(\theta) = -\ln(1-\theta) = \ln(1+e^{\theta_{nat}})$.</p>
+</blockquote>
+<hr />
+<h2>14.8 Probabilistic Graphical Models</h2>
+<p><strong>PGMs</strong> encode joint distributions as graphs: nodes = variables, edges = dependence. The graph structure makes computation and reasoning tractable.</p>
+<p>$$p(x_1, \ldots, x_n) = \prod_i p(x_i \mid \text{parents}(x_i)) \quad \text{(Bayesian networks)}$$</p>
+<p><strong>Two big families:</strong></p>
+<ul>
+<li><strong>Bayesian networks (directed acyclic graphs):</strong> edges have direction (cause → effect).</li>
+<li><strong>Markov random fields (undirected):</strong> dependencies are symmetric.</li>
+</ul>
+<p><strong>Key ideas:</strong></p>
+<ul>
+<li><strong>Factorization</strong> vs <strong>conditional independence</strong> (Markov properties) are equivalent.</li>
+<li><strong>d-separation</strong> (directed) / <strong>graph separation</strong> (undirected) read off conditional independencies from the graph.</li>
+<li><strong>Inference:</strong> compute marginals $p(x_i \mid \text{evidence})$; exact (variable elimination, belief propagation) or approximate (sampling, variational).</li>
+</ul>
+<blockquote>
+<p><strong>Example (Naive Bayes as PGM).</strong> $p(y, x_1, \ldots, x_d) = p(y)\prod_j p(x_j \mid y)$ — a star graph with $y$ at the center. The graph visually <em>is</em> the model.</p>
+</blockquote>
+<hr />
+<h2>14.9 Hidden Markov Models (HMMs)</h2>
+<p>A classic PGM for <em>sequential</em> data with unobserved state:</p>
+<p>$$Y_1 \to Y_2 \to \cdots \to Y_T \qquad \text{(hidden states, Markov chain)}$$
+$$\downarrow \quad \downarrow \quad \cdots \quad \downarrow$$
+$$X_1 \quad X_2 \quad \cdots \quad X_T \qquad \text{(observations)}$$</p>
+<ul>
+<li><strong>Parameters:</strong> initial $\pi$, transition $A$ (state $i \to j$), emission $B$ (state → observation).</li>
+<li><strong>Assumptions:</strong> first-order Markov on states; observations conditionally independent given the current state.</li>
+</ul>
+<p><strong>Three canonical problems (Baum–Welch / Rabiner):</strong></p>
+<ol>
+<li><strong>Evaluation:</strong> $P(X_{1:T} \mid \text{model})$ — forward algorithm.</li>
+<li><strong>Decoding:</strong> most likely state path — Viterbi algorithm (dynamic programming).</li>
+<li><strong>Learning:</strong> estimate $A, B, \pi$ — Baum–Welch (EM).</li>
+</ol>
+<blockquote>
+<p><strong>Example (speech/tagging).</strong> States = part-of-speech (NOUN, VERB...), observations = words. Viterbi finds the most likely tag sequence: &quot;I shot an elephant&quot; → I/PRON shot/VERB an/DET elephant/NOUN. HMMs are also the backbone of gene-finding and old-school speech recognition.</p>
+</blockquote>
+<p><strong>Forward algorithm</strong> (evaluation): $\alpha_t(j) = P(X_1^t, Y_t = j) = e_j(X_t)\sum_i \alpha_{t-1}(i)A_{ij}$, answer $P(X_{1:T}) = \sum_j \alpha_T(j)$.</p>
+<hr />
+<h2>14.10 Markov Random Fields (MRFs)</h2>
+<p><strong>Undirected graphical models.</strong> Joint density factorizes over <strong>cliques</strong> (fully-connected subgraphs) via <strong>potentials</strong>:</p>
+<p>$$p(x) = \frac{1}{Z}\prod_{C \in \mathcal{C}} \psi_C(x_C), \qquad Z = \sum_x \prod_C \psi_C(x_C) \ \text{(partition function)}$$</p>
+<p><strong>Hammersley–Clifford theorem:</strong> the distribution factorizes over cliques <strong>iff</strong> it satisfies the <em>Markov property</em> (a variable is independent of everything else given its graph neighbors).</p>
+<p><strong>Applications:</strong> image denoising/segmentation (Ising model), spatial statistics, conditional random fields (CRFs) for structured prediction.</p>
+<blockquote>
+<p><strong>Example (Ising model).</strong> Binary pixels $x_i \in \{\pm 1\}$ with $p(x) \propto \exp\left(\beta\sum_{i\sim j} x_i x_j + \sum_i h_i x_i\right)$ — neighboring pixels &quot;like&quot; to agree. The difficulty of computing $Z$ is why approximate inference (sampling) matters.</p>
+</blockquote>
+<hr />
+<h2>14.11 Information Theory in Probability and Statistics</h2>
+<ul>
+<li><strong>Fano's inequality:</strong> relates error probability to $H(X \mid Y)$: <em>&quot;if $Y$ carries little information about $X$, you can't reliably predict $X$ from $Y$.&quot;</em> Gives lower bounds on error rates in classification/detection.</li>
+<li><strong>Shannon's noiseless coding theorem:</strong> optimal code length ≈ $H(X)$.</li>
+<li><strong>Entropy-based model selection:</strong> AIC/BIC (asymptotic approximations to cross-validation / marginal likelihood).</li>
+<li><strong>Principle of maximum entropy</strong> ties to statistical mechanics and exponential families.</li>
+</ul>
+<hr />
+<h2>14.12 Probabilistic Reasoning (Beyond Model Classes)</h2>
+<p><strong>Probabilistic reasoning</strong> = using a joint model to answer queries:</p>
+<ol>
+<li><strong>Marginalization:</strong> $p(x_i) = \sum_{\text{others}} p(\text{all})$.</li>
+<li><strong>Conditioning (evidence):</strong> $p(\text{query} \mid \text{evidence}) = \frac{p(\text{query},\text{evidence})}{p(\text{evidence})}$.</li>
+<li><strong>Inference algorithms:</strong> exact (variable elimination: factor-sums sequentially) or approximate (importance sampling, MCMC — Module 15; variational — ELBO).</li>
+</ol>
+<p><strong>The curse of dimensionality:</strong> a joint over $d$ binary variables has $2^d$ states; graphical structure + factorization makes reasoning feasible (this is <em>why</em> PGM factorization matters).</p>
+<blockquote>
+<p><strong>Example.</strong> Alarm network: $p(A,B,E)$ with burglary $B$, earthquake $E$, alarm $A$: $p(b,e,a) = p(a|b,e)p(b)p(e)$. Evidence $A = \text{true}$ → compute $p(B \mid A)$ by summing over $E$ — a two-variable marginalization instead of an $8$-state brute force.</p>
+</blockquote>
+<hr />
+<h2>14.13 Worked Problems</h2>
+<p><strong>Problem 1.</strong> Entropy of Bernoulli(0.25): $H = -0.25\log_2 0.25 - 0.75\log_2 0.75 \approx 0.811$ bits.</p>
+<p><strong>Problem 2.</strong> $X \sim \text{Bernoulli}(0.5)$, $Y = X \oplus W$ (XOR with independent noise $W \sim \text{Bernoulli}(0.1)$). Compute $I(X;Y)$.</p>
+<ul>
+<li>$H(X) = 1$. $H(X\mid Y)$: given $Y$, $X = Y \oplus W$ is still noisy → $H(X\mid Y) = H(W) = H(0.1) \approx 0.469$.</li>
+<li>$I(X;Y) = 1 - 0.469 = 0.531$ bits.</li>
+</ul>
+<p><strong>Problem 3.</strong> KL between $p = \text{Unif}$ on 4 values and $q = (0.5, 0.25, 0.125, 0.125)$:</p>
+<ul>
+<li>$D_{KL}(p\|q) = \sum \frac14 \log_2 \frac{1/4}{q} = \frac14[\log_2(0.5) + \log_2(1) + \log_2(2) + \log_2(2)] = \frac14[-1 + 0 + 1 + 1] = 0.25$ bits.</li>
+</ul>
+<p><strong>Problem 4.</strong> For $X \sim N(\mu, \sigma^2)$, differential entropy $= \frac12 \ln(2\pi e\sigma^2)$. Compare to discrete intuition: entropy grows with $\sigma^2$.</p>
+<p><strong>Problem 5.</strong> HMM forward pass sanity check: with $T = 1$ observation, $\alpha_1(j) = \pi_j e_j(x_1)$, and $P(x_1) = \sum_j \pi_j e_j(x_1)$ — the standard mixture marginal.</p>
+<hr />
+<h2>14.14 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Confusing entropy (uncertainty) with probability</strong> — entropy is <em>expected</em> log-probability.</li>
+<li><strong>Using KL as a metric</strong> — it's asymmetric; use symmetric alternatives (Jensen–Shannon) if you need a distance.</li>
+<li><strong>Thinking mutual information requires linearity</strong> — it detects any dependence.</li>
+<li><strong>Forgetting cross-entropy ≥ entropy</strong> — minimizing cross-entropy loss is sound because of this.</li>
+<li><strong>Ignoring the partition function $Z$ in MRFs</strong> — it's usually intractable; that's the whole difficulty.</li>
+<li><strong>Assuming all distributions are exponential families</strong> — uniform on bounded interval, $t$, and mixtures are not.</li>
+</ol>
+<hr />
+<h2>14.15 Key Takeaways</h2>
+<ul>
+<li>Self-information $-\log p$; entropy $H = E[-\log p]$ = bits needed to encode.</li>
+<li>Cross-entropy $H(p,q)$ and KL $D_{KL}(p\|q) = H(p,q) - H(p) \ge 0$.</li>
+<li>Mutual information $I(X;Y) = H(X) - H(X\mid Y)$; zero iff independent.</li>
+<li>Max-entropy principle: uniform / exponential / normal emerge from constraints.</li>
+<li>Exponential families: $h(x)e^{\theta^T T(x) - A(\theta)}$; moments via derivatives of $A$; conjugacy and GLMs.</li>
+<li>Graphical models: directed (Bayes nets) &amp; undirected (MRFs); factorization ⇔ conditional independence.</li>
+<li>HMMs: forward / Viterbi / Baum–Welch; MRFs: clique potentials + partition function.</li>
+<li>Probabilistic reasoning = marginalize, condition, and infer — tractability from structure.</li>
+</ul>
+<p><strong>Next:</strong> Module 15 — Computational probability: simulation and Monte Carlo.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

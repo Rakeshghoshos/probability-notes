@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability Curriculum and Topic Checklist</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><span class="spacer"></span><a href="modules/01-foundations-of-probability.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Probability Curriculum and Topic Checklist</h1>
+<p>This is a complete probability learning roadmap from foundational ideas to advanced professional topics.<br />
+Use the checkboxes to track your progress through each topic.</p>
+<hr />
+<h2>Progress Tracker</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Module</th>
+<th>Title</th>
+<th>Main Focus</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><a href="modules/01-foundations-of-probability.html">Foundations of Probability</a></td>
+<td>Sample spaces, events, axioms, basic rules</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><a href="modules/02-counting-and-combinatorics.html">Counting and Combinatorics</a></td>
+<td>Counting methods, permutations, combinations</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><a href="modules/03-conditional-probability-and-independence.html">Conditional Probability and Independence</a></td>
+<td>Bayes’ theorem, independence, evidence updating</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><a href="modules/04-random-variables-and-discrete-distributions.html">Random Variables and Discrete Distributions</a></td>
+<td>PMFs, expectation, discrete distributions</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><a href="modules/05-continuous-random-variables.html">Continuous Random Variables</a></td>
+<td>PDFs, transformations, continuous distributions</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><a href="modules/06-joint-distributions-and-dependence.html">Joint Distributions and Dependence</a></td>
+<td>Joint, marginal, conditional distributions, covariance</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><a href="modules/07-inequalities-and-probability-bounds.html">Inequalities and Probability Bounds</a></td>
+<td>Markov, Chebyshev, Chernoff, concentration bounds</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><a href="modules/08-generating-functions-and-transforms.html">Generating Functions and Transforms</a></td>
+<td>PGFs, MGFs, characteristic functions</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><a href="modules/09-limit-theorems-and-convergence.html">Limit Theorems and Convergence</a></td>
+<td>LLN, CLT, modes of convergence</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td><a href="modules/10-measure-theoretic-probability.html">Measure-Theoretic Probability</a></td>
+<td>Sigma-algebras, measures, rigorous foundations</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><a href="modules/11-discrete-time-stochastic-processes.html">Discrete-Time Stochastic Processes</a></td>
+<td>Markov chains, martingales, random walks</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><a href="modules/12-continuous-time-stochastic-processes.html">Continuous-Time Stochastic Processes</a></td>
+<td>Poisson processes, Brownian motion, Itô calculus</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><a href="modules/13-bayesian-probability-and-decision-theory.html">Bayesian Probability and Decision Theory</a></td>
+<td>Priors, posteriors, Bayesian inference, decisions</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><a href="modules/14-information-entropy-and-probabilistic-modeling.html">Information, Entropy, and Probabilistic Modeling</a></td>
+<td>Entropy, KL divergence, graphical models</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><a href="modules/15-computational-probability.html">Computational Probability</a></td>
+<td>Simulation, Monte Carlo, MCMC</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><a href="modules/16-advanced-professional-topics.html">Advanced Professional Topics</a></td>
+<td>Research-level probability and applications</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>How to Use This File</h2>
+<ul>
+<li>Mark each topic as complete by changing <code>- [ ]</code> to <code>- [x]</code>.</li>
+<li>Move module status in the progress tracker from <code>Not started</code> to <code>In progress</code> to <code>Completed</code>.</li>
+<li>Add notes under each module as you study.</li>
+<li>Revisit earlier modules periodically, especially Modules 1–6.</li>
+</ul>
+<hr />
+<h1>Module 1: Foundations of Probability</h1>
+<p><strong>Overview:</strong><br />
+This is where real probability begins.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> What is probability?</li>
+<li><input type="checkbox" disabled> Random experiments</li>
+<li><input type="checkbox" disabled> Outcomes</li>
+<li><input type="checkbox" disabled> Sample space</li>
+<li><input type="checkbox" disabled> Events</li>
+<li><input type="checkbox" disabled> Probability of an event</li>
+<li><input type="checkbox" disabled> Classical probability</li>
+<li><input type="checkbox" disabled> Frequentist interpretation</li>
+<li><input type="checkbox" disabled> Bayesian/subjective interpretation</li>
+<li><input type="checkbox" disabled> Axioms of probability</li>
+<li><input type="checkbox" disabled> Complement rule</li>
+<li><input type="checkbox" disabled> Addition rule</li>
+<li><input type="checkbox" disabled> Mutually exclusive events</li>
+<li><input type="checkbox" disabled> Exhaustive events</li>
+<li><input type="checkbox" disabled> Venn diagrams</li>
+<li><input type="checkbox" disabled> Odds</li>
+<li><input type="checkbox" disabled> Equally likely outcomes</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 2: Counting and Combinatorics</h1>
+<p><strong>Overview:</strong><br />
+Probability often becomes a counting problem.<br />
+This module is extremely important for exams and professional thinking.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Fundamental counting principle</li>
+<li><input type="checkbox" disabled> Permutations</li>
+<li><input type="checkbox" disabled> Combinations</li>
+<li><input type="checkbox" disabled> Arrangements with repetition</li>
+<li><input type="checkbox" disabled> Arrangements without repetition</li>
+<li><input type="checkbox" disabled> Sampling with replacement</li>
+<li><input type="checkbox" disabled> Sampling without replacement</li>
+<li><input type="checkbox" disabled> Ordered vs unordered selection</li>
+<li><input type="checkbox" disabled> Binomial coefficients</li>
+<li><input type="checkbox" disabled> Multinomial coefficients</li>
+<li><input type="checkbox" disabled> Stars and bars</li>
+<li><input type="checkbox" disabled> Inclusion-exclusion principle</li>
+<li><input type="checkbox" disabled> Derangements</li>
+<li><input type="checkbox" disabled> Occupancy problems</li>
+<li><input type="checkbox" disabled> Birthday problem</li>
+<li><input type="checkbox" disabled> Matching problem</li>
+<li><input type="checkbox" disabled> Coupon collector problem</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 3: Conditional Probability and Independence</h1>
+<p><strong>Overview:</strong><br />
+This is where probability becomes serious.<br />
+Bayes’ theorem alone can change how you think about evidence.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Conditional probability</li>
+<li><input type="checkbox" disabled> Multiplication rule</li>
+<li><input type="checkbox" disabled> Tree diagrams</li>
+<li><input type="checkbox" disabled> Law of total probability</li>
+<li><input type="checkbox" disabled> Bayes’ theorem</li>
+<li><input type="checkbox" disabled> Prior and posterior probability</li>
+<li><input type="checkbox" disabled> Independence</li>
+<li><input type="checkbox" disabled> Pairwise independence</li>
+<li><input type="checkbox" disabled> Mutual independence</li>
+<li><input type="checkbox" disabled> Conditional independence</li>
+<li><input type="checkbox" disabled> False positive paradox</li>
+<li><input type="checkbox" disabled> Simpson’s paradox</li>
+<li><input type="checkbox" disabled> Diagnostic testing</li>
+<li><input type="checkbox" disabled> Reliability systems</li>
+<li><input type="checkbox" disabled> Probability updates</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 4: Random Variables and Discrete Distributions</h1>
+<p><strong>Overview:</strong><br />
+Now we move from events to numerical outcomes.<br />
+This is the heart of elementary probability.</p>
+<h2>Core Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Random variables</li>
+<li><input type="checkbox" disabled> Discrete random variables</li>
+<li><input type="checkbox" disabled> Probability mass function</li>
+<li><input type="checkbox" disabled> Cumulative distribution function</li>
+<li><input type="checkbox" disabled> Support of a random variable</li>
+<li><input type="checkbox" disabled> Expectation</li>
+<li><input type="checkbox" disabled> Variance</li>
+<li><input type="checkbox" disabled> Standard deviation</li>
+<li><input type="checkbox" disabled> Moments</li>
+<li><input type="checkbox" disabled> Quantiles</li>
+<li><input type="checkbox" disabled> Median and mode</li>
+<li><input type="checkbox" disabled> Indicator random variables</li>
+<li><input type="checkbox" disabled> Linearity of expectation</li>
+</ul>
+<h2>Important Discrete Distributions</h2>
+<ul>
+<li><input type="checkbox" disabled> Bernoulli distribution</li>
+<li><input type="checkbox" disabled> Binomial distribution</li>
+<li><input type="checkbox" disabled> Geometric distribution</li>
+<li><input type="checkbox" disabled> Negative binomial distribution</li>
+<li><input type="checkbox" disabled> Hypergeometric distribution</li>
+<li><input type="checkbox" disabled> Poisson distribution</li>
+<li><input type="checkbox" disabled> Poisson approximation to binomial</li>
+<li><input type="checkbox" disabled> Multinomial distribution</li>
+<li><input type="checkbox" disabled> Discrete uniform distribution</li>
+<li><input type="checkbox" disabled> Zipf distribution</li>
+<li><input type="checkbox" disabled> Benford’s law</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 5: Continuous Random Variables</h1>
+<p><strong>Overview:</strong><br />
+Many quantities are not discrete, such as height, time, temperature, errors, and financial returns.</p>
+<h2>Core Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Probability density function</li>
+<li><input type="checkbox" disabled> Cumulative distribution function</li>
+<li><input type="checkbox" disabled> Area under density curve</li>
+<li><input type="checkbox" disabled> Continuous expectation</li>
+<li><input type="checkbox" disabled> Continuous variance</li>
+<li><input type="checkbox" disabled> Transformations of random variables</li>
+<li><input type="checkbox" disabled> Quantile function</li>
+<li><input type="checkbox" disabled> Survival function</li>
+<li><input type="checkbox" disabled> Hazard function</li>
+<li><input type="checkbox" disabled> Median and percentiles</li>
+</ul>
+<h2>Important Continuous Distributions</h2>
+<ul>
+<li><input type="checkbox" disabled> Uniform distribution</li>
+<li><input type="checkbox" disabled> Exponential distribution</li>
+<li><input type="checkbox" disabled> Gamma distribution</li>
+<li><input type="checkbox" disabled> Beta distribution</li>
+<li><input type="checkbox" disabled> Normal distribution</li>
+<li><input type="checkbox" disabled> Standard normal distribution</li>
+<li><input type="checkbox" disabled> Lognormal distribution</li>
+<li><input type="checkbox" disabled> Chi-square distribution</li>
+<li><input type="checkbox" disabled> Student’s t-distribution</li>
+<li><input type="checkbox" disabled> F-distribution</li>
+<li><input type="checkbox" disabled> Cauchy distribution</li>
+<li><input type="checkbox" disabled> Pareto distribution</li>
+<li><input type="checkbox" disabled> Weibull distribution</li>
+<li><input type="checkbox" disabled> Extreme value distributions</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 6: Joint Distributions and Dependence</h1>
+<p><strong>Overview:</strong><br />
+Real life rarely involves only one random variable.<br />
+This module is essential for statistics, machine learning, finance, and data science.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Joint probability mass functions</li>
+<li><input type="checkbox" disabled> Joint probability density functions</li>
+<li><input type="checkbox" disabled> Marginal distributions</li>
+<li><input type="checkbox" disabled> Conditional distributions</li>
+<li><input type="checkbox" disabled> Independence of random variables</li>
+<li><input type="checkbox" disabled> Covariance</li>
+<li><input type="checkbox" disabled> Correlation</li>
+<li><input type="checkbox" disabled> Covariance matrix</li>
+<li><input type="checkbox" disabled> Sums of random variables</li>
+<li><input type="checkbox" disabled> Convolution</li>
+<li><input type="checkbox" disabled> Order statistics</li>
+<li><input type="checkbox" disabled> Minimum and maximum</li>
+<li><input type="checkbox" disabled> Bivariate normal distribution</li>
+<li><input type="checkbox" disabled> Multivariate normal distribution</li>
+<li><input type="checkbox" disabled> Transformations using Jacobians</li>
+<li><input type="checkbox" disabled> Dependence measures</li>
+<li><input type="checkbox" disabled> Rank correlation</li>
+<li><input type="checkbox" disabled> Copulas</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 7: Inequalities and Probability Bounds</h1>
+<p><strong>Overview:</strong><br />
+Professionals do not always compute exact probabilities. Often they bound them.<br />
+This module is crucial in machine learning, randomized algorithms, and high-dimensional probability.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Markov inequality</li>
+<li><input type="checkbox" disabled> Chebyshev inequality</li>
+<li><input type="checkbox" disabled> Chernoff bounds</li>
+<li><input type="checkbox" disabled> Hoeffding inequality</li>
+<li><input type="checkbox" disabled> Bernstein inequality</li>
+<li><input type="checkbox" disabled> McDiarmid inequality</li>
+<li><input type="checkbox" disabled> Jensen inequality</li>
+<li><input type="checkbox" disabled> Cauchy-Schwarz inequality</li>
+<li><input type="checkbox" disabled> Hölder inequality</li>
+<li><input type="checkbox" disabled> Minkowski inequality</li>
+<li><input type="checkbox" disabled> Union bound</li>
+<li><input type="checkbox" disabled> Paley-Zygmund inequality</li>
+<li><input type="checkbox" disabled> Borel-Cantelli lemmas</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 8: Generating Functions and Transforms</h1>
+<p><strong>Overview:</strong><br />
+These are powerful tools for analyzing distributions and sums.<br />
+Characteristic functions are especially important in advanced probability.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Probability generating functions</li>
+<li><input type="checkbox" disabled> Moment generating functions</li>
+<li><input type="checkbox" disabled> Characteristic functions</li>
+<li><input type="checkbox" disabled> Laplace transforms</li>
+<li><input type="checkbox" disabled> Cumulants</li>
+<li><input type="checkbox" disabled> Inversion formulas</li>
+<li><input type="checkbox" disabled> Uniqueness theorem</li>
+<li><input type="checkbox" disabled> Convolution theorem</li>
+<li><input type="checkbox" disabled> Continuity theorem</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 9: Limit Theorems and Convergence</h1>
+<p><strong>Overview:</strong><br />
+This is where probability becomes deep and professional.<br />
+The central limit theorem is one of the most important results in mathematics.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Convergence in distribution</li>
+<li><input type="checkbox" disabled> Convergence in probability</li>
+<li><input type="checkbox" disabled> Almost sure convergence</li>
+<li><input type="checkbox" disabled> Convergence in <code>L^p</code></li>
+<li><input type="checkbox" disabled> Law of large numbers</li>
+<li><input type="checkbox" disabled> Weak law of large numbers</li>
+<li><input type="checkbox" disabled> Strong law of large numbers</li>
+<li><input type="checkbox" disabled> Central limit theorem</li>
+<li><input type="checkbox" disabled> Lindeberg condition</li>
+<li><input type="checkbox" disabled> Lyapunov condition</li>
+<li><input type="checkbox" disabled> Slutsky’s theorem</li>
+<li><input type="checkbox" disabled> Delta method</li>
+<li><input type="checkbox" disabled> Law of the iterated logarithm</li>
+<li><input type="checkbox" disabled> Stable distributions</li>
+<li><input type="checkbox" disabled> Extreme value theorem</li>
+<li><input type="checkbox" disabled> Large deviations introduction</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 10: Measure-Theoretic Probability</h1>
+<p><strong>Overview:</strong><br />
+This is the rigorous foundation of modern probability.<br />
+If you want to become a true professional, you must eventually learn this.<br />
+This is the language used in graduate probability theory.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Sigma-algebras</li>
+<li><input type="checkbox" disabled> Borel sets</li>
+<li><input type="checkbox" disabled> Probability spaces</li>
+<li><input type="checkbox" disabled> Probability measures</li>
+<li><input type="checkbox" disabled> Measurable functions</li>
+<li><input type="checkbox" disabled> Random variables as measurable functions</li>
+<li><input type="checkbox" disabled> Distribution functions</li>
+<li><input type="checkbox" disabled> Lebesgue-Stieltjes measures</li>
+<li><input type="checkbox" disabled> Carathéodory extension theorem</li>
+<li><input type="checkbox" disabled> Lebesgue integration</li>
+<li><input type="checkbox" disabled> Monotone convergence theorem</li>
+<li><input type="checkbox" disabled> Dominated convergence theorem</li>
+<li><input type="checkbox" disabled> Fubini and Tonelli theorems</li>
+<li><input type="checkbox" disabled> Product spaces</li>
+<li><input type="checkbox" disabled> Independence via sigma-algebras</li>
+<li><input type="checkbox" disabled> Pi-lambda theorem</li>
+<li><input type="checkbox" disabled> Kolmogorov extension theorem</li>
+<li><input type="checkbox" disabled> Kolmogorov 0-1 law</li>
+<li><input type="checkbox" disabled> Hewitt-Savage 0-1 law</li>
+<li><input type="checkbox" disabled> Radon-Nikodym theorem</li>
+<li><input type="checkbox" disabled> Conditional expectation as a random variable</li>
+<li><input type="checkbox" disabled> Regular conditional distributions</li>
+<li><input type="checkbox" disabled> <code>L^p</code> spaces</li>
+<li><input type="checkbox" disabled> Hilbert space view of random variables</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 11: Discrete-Time Stochastic Processes</h1>
+<p><strong>Overview:</strong><br />
+A stochastic process is a collection of random variables evolving over time.<br />
+Martingales are among the most important ideas in advanced probability.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Filtrations</li>
+<li><input type="checkbox" disabled> Adapted processes</li>
+<li><input type="checkbox" disabled> Stopping times</li>
+<li><input type="checkbox" disabled> Random walks</li>
+<li><input type="checkbox" disabled> Gambler’s ruin</li>
+<li><input type="checkbox" disabled> Markov chains</li>
+<li><input type="checkbox" disabled> Transition matrices</li>
+<li><input type="checkbox" disabled> Chapman-Kolmogorov equations</li>
+<li><input type="checkbox" disabled> Classification of states</li>
+<li><input type="checkbox" disabled> Recurrence and transience</li>
+<li><input type="checkbox" disabled> Absorbing states</li>
+<li><input type="checkbox" disabled> Hitting times</li>
+<li><input type="checkbox" disabled> Stationary distributions</li>
+<li><input type="checkbox" disabled> Ergodicity</li>
+<li><input type="checkbox" disabled> Mixing</li>
+<li><input type="checkbox" disabled> Martingales</li>
+<li><input type="checkbox" disabled> Submartingales</li>
+<li><input type="checkbox" disabled> Supermartingales</li>
+<li><input type="checkbox" disabled> Optional stopping theorem</li>
+<li><input type="checkbox" disabled> Doob inequalities</li>
+<li><input type="checkbox" disabled> Martingale convergence theorem</li>
+<li><input type="checkbox" disabled> Doob decomposition</li>
+<li><input type="checkbox" disabled> Branching processes</li>
+<li><input type="checkbox" disabled> Urn models</li>
+<li><input type="checkbox" disabled> Exchangeability</li>
+<li><input type="checkbox" disabled> de Finetti theorem</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 12: Continuous-Time Stochastic Processes</h1>
+<p><strong>Overview:</strong><br />
+Now time becomes continuous.<br />
+This module is essential for quantitative finance, physics, and advanced applied probability.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Poisson process</li>
+<li><input type="checkbox" disabled> Renewal processes</li>
+<li><input type="checkbox" disabled> Continuous-time Markov chains</li>
+<li><input type="checkbox" disabled> Birth-death processes</li>
+<li><input type="checkbox" disabled> Queueing processes</li>
+<li><input type="checkbox" disabled> Stationary and independent increments</li>
+<li><input type="checkbox" disabled> Brownian motion</li>
+<li><input type="checkbox" disabled> Gaussian processes</li>
+<li><input type="checkbox" disabled> Covariance kernels</li>
+<li><input type="checkbox" disabled> Stationary processes</li>
+<li><input type="checkbox" disabled> White noise</li>
+<li><input type="checkbox" disabled> Ergodic theory introduction</li>
+<li><input type="checkbox" disabled> Markov semigroups</li>
+<li><input type="checkbox" disabled> Generators</li>
+<li><input type="checkbox" disabled> Itô calculus introduction</li>
+<li><input type="checkbox" disabled> Stochastic differential equations</li>
+<li><input type="checkbox" disabled> Itô’s lemma</li>
+<li><input type="checkbox" disabled> Girsanov theorem introduction</li>
+<li><input type="checkbox" disabled> Financial probability models</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 13: Bayesian Probability and Decision Theory</h1>
+<p><strong>Overview:</strong><br />
+Probability is not only about frequencies. It is also about rational belief updating.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Prior probability</li>
+<li><input type="checkbox" disabled> Likelihood</li>
+<li><input type="checkbox" disabled> Posterior probability</li>
+<li><input type="checkbox" disabled> Bayes’ rule in full generality</li>
+<li><input type="checkbox" disabled> Conjugate priors</li>
+<li><input type="checkbox" disabled> Predictive distributions</li>
+<li><input type="checkbox" disabled> Hierarchical models</li>
+<li><input type="checkbox" disabled> Bayes factors</li>
+<li><input type="checkbox" disabled> Bayesian decision theory</li>
+<li><input type="checkbox" disabled> Expected utility</li>
+<li><input type="checkbox" disabled> Loss functions</li>
+<li><input type="checkbox" disabled> Risk</li>
+<li><input type="checkbox" disabled> Credible intervals</li>
+<li><input type="checkbox" disabled> Bayesian vs frequentist thinking</li>
+<li><input type="checkbox" disabled> Probabilistic machine learning basics</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 14: Information, Entropy, and Probabilistic Modeling</h1>
+<p><strong>Overview:</strong><br />
+This module connects probability with information theory and probabilistic modeling.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Entropy</li>
+<li><input type="checkbox" disabled> Cross-entropy</li>
+<li><input type="checkbox" disabled> KL divergence</li>
+<li><input type="checkbox" disabled> Mutual information</li>
+<li><input type="checkbox" disabled> Maximum entropy principle</li>
+<li><input type="checkbox" disabled> Exponential families</li>
+<li><input type="checkbox" disabled> Probabilistic graphical models</li>
+<li><input type="checkbox" disabled> Hidden Markov models</li>
+<li><input type="checkbox" disabled> Markov random fields</li>
+<li><input type="checkbox" disabled> Information theory</li>
+<li><input type="checkbox" disabled> Probabilistic reasoning</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 15: Computational Probability</h1>
+<p><strong>Overview:</strong><br />
+Modern probability often requires computation.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Simulation of random variables</li>
+<li><input type="checkbox" disabled> Inverse transform sampling</li>
+<li><input type="checkbox" disabled> Rejection sampling</li>
+<li><input type="checkbox" disabled> Importance sampling</li>
+<li><input type="checkbox" disabled> Monte Carlo methods</li>
+<li><input type="checkbox" disabled> Markov chain Monte Carlo</li>
+<li><input type="checkbox" disabled> Metropolis-Hastings algorithm</li>
+<li><input type="checkbox" disabled> Gibbs sampling</li>
+<li><input type="checkbox" disabled> Hamiltonian Monte Carlo</li>
+<li><input type="checkbox" disabled> Bootstrap methods</li>
+<li><input type="checkbox" disabled> Variance reduction</li>
+<li><input type="checkbox" disabled> Probabilistic programming</li>
+<li><input type="checkbox" disabled> Randomized algorithms</li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li></li>
+</ul>
+<hr />
+<h1>Module 16: Advanced Professional Topics</h1>
+<p><strong>Overview:</strong><br />
+Once you master the previous modules, these are professional and research-level areas.</p>
+<h2>Topics</h2>
+<ul>
+<li><input type="checkbox" disabled> Concentration inequalities</li>
+<li><input type="checkbox" disabled> High-dimensional probability</li>
+<li><input type="checkbox" disabled> Empirical processes</li>
+<li><input type="checkbox" disabled> Random matrix theory</li>
+<li><input type="checkbox" disabled> Random graphs</li>
+<li><input type="checkbox" disabled> Percolation theory</li>
+<li><input type="checkbox" disabled> Extreme value theory</li>
+<li><input type="checkbox" disabled> Survival analysis</li>
+<li><input type="checkbox" disabled> Reliability theory</li>
+<li><input type="checkbox" disabled> Risk measures</li>
+<li><input type="checkbox" disabled> Stochastic control</li>
+<li><input type="checkbox" disabled> Filtering theory</li>
+<li><input type="checkbox" disabled> Bayesian nonparametrics</li>
+<li><input type="checkbox" disabled> Stochastic optimization</li>
+<li><input type="checkbox" disabled> Probabilistic combinatorics</li>
+<li><input type="checkbox" disabled> Statistical mechanics</li>
+<li><input type="checkbox" disabled> Mathematical finance</li>
+<li><input type="checkbox" disabled> Queueing theory</li>
+<li><input type="checkbox" disabled> Network probability</li>
+<li><input type="checkbox" disabled> Causal inference probability foundations</li>
+</ul>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

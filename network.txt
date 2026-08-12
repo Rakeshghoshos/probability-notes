@@ -1,0 +1,98 @@
+1. The Data Link Layer (Layer 2)
+The Job: This is the "local delivery" layer. It moves data across a single physical network segment (e.g., within your home Wi-Fi, or between two directly connected routers). It handles physical addressing (MAC addresses) and error detection for that specific hop.
+
+Data Unit Name: Frame
+
+Typical Size: 64 to 1,518 bytes (Standard Ethernet) or up to 9,000 bytes (Jumbo Frames for high-speed networks).
+
+What it contains: The MAC address of the source device, the MAC address of the destination device (for that specific hop), the payload (the packet from the Network layer), and a Frame Check Sequence (FCS) at the end to check for corruption during transmission.
+
+2. The Network Layer (Layer 3)
+The Job: This is the "global delivery" layer. It figures out the best logical path for data to travel from the source computer to the destination computer, even if they are on opposite sides of the planet. It uses logical addressing (IP addresses) and routing tables.
+
+Data Unit Name: Packet (or Datagram)
+
+Typical Size: 20 to 65,535 bytes (Theoretical maximum for IP). In practice, it is limited by the Data Link layer, so most packets are 1,200 to 1,500 bytes.
+
+What it contains: The Source IP address, Destination IP address, Time-to-Live (TTL), and the payload (the segment from the Transport layer).
+
+3. The Transport Layer (Layer 4)
+The Job: This is the "quality control" layer. It takes the large application data, breaks it into manageable chunks, and provides end-to-end communication. It ensures that data arrives in the correct order (using sequence numbers) and without errors. It uses TCP (reliable, ordered) or UDP (fast, unordered).
+
+Data Unit Name: Segment (if using TCP) or Datagram (if using UDP). Most people generally call it a Segment.
+
+Typical Size: Up to 65,535 bytes (including the header). However, because it ultimately must fit inside a Network Layer packet, the maximum practical size is determined by the MSS (Maximum Segment Size), which is usually ~1,460 bytes to fit inside a standard Ethernet frame without fragmentation.
+
+What it contains: Source Port (e.g., 443 for HTTPS), Destination Port, Sequence Numbers, Acknowledgment Numbers, and the actual application data (the payload).
+
+4. The Session Layer (Layer 5)
+The Job: This is the "conversation manager." It establishes, maintains, and terminates the communication "sessions" (dialogues) between two applications. It manages who speaks when (dialogue control) and allows checkpoints (synchronization) so that if a file transfer fails, it can resume from the last checkpoint rather than starting over.
+
+Data Unit Name: Session Data or Protocol Data Unit (PDU). Crucially, the Session Layer does not have a universally standardized unit size. It takes the raw data from the Presentation layer (Layer 6) and passes it down.
+
+Size: Variable. It is purely logical. For example, if you are streaming a video, the session layer might define a "message" as 64KB of video data. It adds its own small control headers (usually just a few bytes) to manage checkpoints and synchronization, but these are rarely discussed in terms of fixed sizes because the Session layer is often embedded within the application protocol itself (e.g., NetBIOS, RPC).
+
+How Data Transforms and Travels: The "Encapsulation" Journey
+Imagine System A (your laptop) is sending a 5MB image to System B (a cloud server).
+
+Step 1: System A - Application & Session Layers
+Your web browser generates the 5MB image data. The Session Layer adds a tiny control marker (e.g., "Checkpoint 1") to the beginning of the data so that if the connection drops, the server knows where to resume. The data is still just a continuous stream of bytes.
+
+Step 2: System A - Transport Layer (Segmentation)
+The Transport Layer (TCP) takes this huge stream and slices it into manageable Segments.
+Because the total data is 5MB (5,242,880 bytes), and the MSS is 1,460 bytes, TCP creates roughly 3,590 separate segments.
+
+TCP wraps a 20-byte header around each chunk.
+
+This header includes Sequence Number 1 for the first chunk, Sequence Number 1,461 for the second, etc.
+
+Step 3: System A - Network Layer (Packetizing)
+The Network Layer takes Segment #1 (1,460 bytes + 20-byte TCP header = 1,480 bytes). It wraps this inside an IP header (typically 20 bytes).
+
+The IP header says: Source IP = 192.168.1.10, Destination IP = 8.8.8.8.
+
+This is now an IP Packet with a total size of 1,500 bytes.
+
+Step 4: System A - Data Link Layer (Framing)
+The Data Link Layer takes that 1,500-byte IP Packet. It wraps it inside an Ethernet Frame header (14 bytes) and adds a trailer (4 bytes for FCS).
+
+The Ethernet header says: Source MAC = AA:BB:CC:11:22 (your laptop's Wi-Fi card), Destination MAC = 99:88:77:66:55 (your home router's MAC address).
+
+This is now a Frame with a total size of 1,518 bytes.
+
+Step 5: Transmission from System A to the Router
+The physical network card (NIC) converts the 1,518-byte Frame into electrical signals (or radio waves) and sends it across the Ethernet cable or Wi-Fi to your home router. The router receives the Frame, checks the FCS trailer to ensure it wasn't damaged, and strips off the Data Link header.
+
+Step 6: The Journey Across the Internet (Repeated at every hop)
+The router looks at the Network Layer Packet (Destination IP = 8.8.8.8). It checks its routing table and decides to send it to your Internet Service Provider's router.
+
+The router does not change the IP Packet (Source/Destination IP stay the same).
+
+However, the router strips off the old Data Link frame (which was addressed to itself) and creates a BRAND NEW Data Link Frame.
+
+This new frame has: Source MAC = Router's external port, Destination MAC = ISP's next-hop router.
+
+It sends the exact same 1,500-byte IP Packet across the fiber optic line inside this new 1,518-byte Frame.
+
+This "strip and re-wrap" process happens at every single router (hop) along the path from your home to the cloud server.
+
+Step 7: Arrival at System B (The Cloud Server)
+When the final router delivers the Frame to System B (the server):
+
+Data Link Layer (Server): Receives the last Frame, checks the FCS for errors, strips off the Frame header/trailer, and hands the 1,500-byte IP Packet up to the Network Layer.
+
+Network Layer (Server): Checks the Destination IP. It matches the server's IP. The server strips off the 20-byte IP header and hands the 1,480-byte TCP Segment up to the Transport Layer.
+
+Transport Layer (Server): Looks at the Sequence Number (e.g., #1). It stores the 1,460 bytes of image data in a buffer. It sends back an Acknowledgment (ACK) to System A saying, "I received Segment #1, send me #2 next."
+
+Session Layer (Server): As the 3,590 segments arrive and are reassembled into the full 5MB stream, the Session Layer notices "Checkpoint 1" marker. It knows the entire file is complete and tells the application (the web server) that the full image is ready to be processed.
+
+Summary Table of Sizes and Names
+Layer	Data Unit Name	Typical Size	Purpose of Header
+Session (L5)	Session Data / PDU	Variable (no standard)	Adds synchronization checkpoints and dialogue rules.
+Transport (L4)	Segment (TCP) or Datagram (UDP)	~1,460 bytes (MSS)	Adds Source/Destination Ports, Sequence Numbers (for order), and Checksums (for error-checking).
+Network (L3)	Packet (Datagram)	~1,500 bytes (MTU)	Adds Source/Destination IP Addresses for global routing.
+Data Link (L2)	Frame	~1,518 bytes (Standard Ethernet)	Adds Source/Destination MAC Addresses for the current hop and FCS trailer for error detection.
+The Golden Rule of Networking: As data moves down the layers (from Session to Data Link), headers are added (encapsulation), making the data larger. As data moves up the layers (from Data Link to Session) at the destination, headers are stripped off (de-encapsulation), returning the data to its original size. The Network Layer IP addresses remain constant from source to destination, but the Data Link Layer MAC addresses change at every single hop along the route.
+
+

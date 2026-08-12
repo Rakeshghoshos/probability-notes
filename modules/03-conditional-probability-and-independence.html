@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 03: Conditional Probability And Independence</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 03: Conditional Probability And Independence</span><span class="spacer"></span><a href="../modules/02-counting-and-combinatorics.html">&larr; Prev</a><a href="../modules/04-random-variables-and-discrete-distributions.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 3: Conditional Probability and Independence</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> Almost every interesting probability question involves updating a belief when <em>new information</em> arrives: &quot;Given that the test is positive, what's the chance you're sick?&quot; That &quot;given that&quot; is the keyword. This module builds the machinery of conditional probability, independence, and Bayes' theorem — the foundation of modern machine learning, medicine, and rational reasoning.</p>
+</blockquote>
+<hr />
+<h2>3.1 Conditional Probability</h2>
+<p>The <strong>conditional probability</strong> of $A$ given $B$ is the probability that $A$ happens, <em>knowing for sure that $B$ has happened</em>. We write $P(A \mid B)$ and read &quot;probability of $A$ given $B$.&quot;</p>
+<p><strong>Definition:</strong></p>
+<p>$$\boxed{P(A \mid B) = \frac{P(A \cap B)}{P(B)}} \qquad \text{provided } P(B) > 0$$</p>
+<p><strong>Why it makes sense:</strong> Once you know $B$ happened, the sample space shrinks from $\Omega$ to $B$. Inside that smaller space, the event you want is $A \cap B$. Divide by $P(B)$ to renormalize the probabilities so they sum to 1.</p>
+<blockquote>
+<p><strong>Example 1.</strong> Roll one fair die.</p>
+<ul>
+<li>$A$ = &quot;roll an even number&quot;, $B$ = &quot;roll a number greater than 2&quot;.</li>
+<li>$A \cap B$ = {4, 6}, so $P(A \cap B) = \frac{2}{6}$.</li>
+<li>$P(B) = \frac{4}{6}$.</li>
+<li>$P(A \mid B) = \frac{2/6}{4/6} = \frac{1}{2}$.</li>
+</ul>
+<p><em>Intuition check:</em> among the outcomes {3,4,5,6}, exactly half are even. ✓</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 2.</strong> Two coins are flipped. Given that at least one is heads, what's the chance both are heads?</p>
+<ul>
+<li>$\Omega = \{HH, HT, TH, TT\}$, each with prob $\frac14$.</li>
+<li>$B$ = &quot;at least one H&quot; = {HH, HT, TH}, $P(B) = \frac34$.</li>
+<li>$A$ = &quot;both H&quot; = {HH}, $A \cap B = {HH}$.</li>
+<li>$P(A \mid B) = \frac{1/4}{3/4} = \frac{1}{3}$. <strong>Not $\frac12$!</strong> The space of &quot;at least one heads&quot; has 3 equally likely outcomes.</li>
+</ul>
+<p><em>Classic trap:</em> people say $\frac12$ because &quot;the other coin could be H or T&quot; — but they forget the ordering makes TH distinct from HT.</p>
+</blockquote>
+<hr />
+<h2>3.2 The Multiplication Rule</h2>
+<p>Rearranging the definition:</p>
+<p>$$\boxed{P(A \cap B) = P(A \mid B) \, P(B) = P(B \mid A) \, P(A)}$$</p>
+<p><strong>Generalized (chain rule) for $n$ events:</strong></p>
+<p>$$P(A_1 \cap A_2 \cap \cdots \cap A_n) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1\cap A_2)\cdots P(A_n \mid A_1\cap\cdots\cap A_{n-1})$$</p>
+<blockquote>
+<p><strong>Example.</strong> Drawing 3 cards without replacement. $P(\text{3 hearts}) = \frac{13}{52} \cdot \frac{12}{51} \cdot \frac{11}{50} = \frac{1716}{132600} \approx 0.0129$.</p>
+</blockquote>
+<hr />
+<h2>3.3 Tree Diagrams</h2>
+<p>A <strong>tree diagram</strong> is a visual way to apply the multiplication rule to sequential experiments. Each branch carries a probability; multiply along a path to get the probability of that full path.</p>
+<pre><code>            Start
+          /       \
+       H 1/2     T 1/2
+      /   \      /   \
+   H 1/2 T 1/2 H 1/2 T 1/2
+   HH   HT     TH    TT
+   1/4  1/4   1/4   1/4
+</code></pre>
+<p>Each level's probabilities on branches from one node must sum to 1.</p>
+<blockquote>
+<p><strong>Example.</strong> A factory: Machine A makes 60% of parts with 2% defective; Machine B makes 40% with 5% defective.</p>
+<ul>
+<li>Path probability &quot;Machine A and defective&quot; = $0.6 \times 0.02 = 0.012$.</li>
+<li>Trees make the <em>Law of Total Probability</em> (next) automatic: total defective = $0.6(0.02) + 0.4(0.05) = 0.032$.</li>
+</ul>
+</blockquote>
+<hr />
+<h2>3.4 Law of Total Probability</h2>
+<p>If $B_1, B_2, \ldots, B_k$ form a <strong>partition</strong> of $\Omega$ (mutually exclusive and exhaustive), then for any event $A$:</p>
+<p>$$\boxed{P(A) = \sum_{i=1}^{k} P(A \mid B_i)\, P(B_i)}$$</p>
+<p>Think: total probability of $A$ = weighted average of its conditional probabilities, weighted by how common each $B_i$ is.</p>
+<blockquote>
+<p><strong>Example.</strong> A disease test: 1% of the population has disease ($B_1$), 99% healthy ($B_2$). The test is positive 99% of the time if sick, and 5% if healthy (&quot;false positive&quot;). What's the overall positive rate?
+$$P(\text{+}) = 0.99 \times 0.01 + 0.05 \times 0.99 = 0.0099 + 0.0495 = 0.0594$$
+So ~5.9% of the population tests positive even though only 1% is sick — almost all positives are false positives. That's the <em>false positive paradox</em> (§3.10).</p>
+</blockquote>
+<hr />
+<h2>3.5 Bayes' Theorem</h2>
+<p>Bayes' theorem flips a conditional probability: from $P(\text{evidence} \mid \text{cause})$ to $P(\text{cause} \mid \text{evidence})$.</p>
+<p>$$\boxed{P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)}}$$</p>
+<p>Using the Law of Total Probability to expand $P(B)$:</p>
+<p>$$P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B \mid A)\,P(A) + P(B \mid A^c)\, P(A^c)}$$</p>
+<p><strong>Structure to memorize:</strong></p>
+<p>$$\text{Posterior} = \frac{\text{Likelihood} \times \text{Prior}}{\text{Evidence}}$$</p>
+<ul>
+<li><strong>Prior</strong> $P(A)$: your belief <em>before</em> seeing the data.</li>
+<li><strong>Likelihood</strong> $P(B \mid A)$: probability of the data <em>given</em> the cause.</li>
+<li><strong>Posterior</strong> $P(A \mid B)$: updated belief <em>after</em> seeing the data.</li>
+</ul>
+<blockquote>
+<p><strong>Example (the classic medical test).</strong> 1% disease prevalence. Test: sensitivity = 0.99 (P(positive | sick)), false positive rate = 0.05 (P(positive | healthy)). You test positive. What's the chance you're actually sick?</p>
+<p>$$P(\text{sick} \mid \text{+}) = \frac{0.99 \times 0.01}{0.99 \times 0.01 + 0.05 \times 0.99} = \frac{0.0099}{0.0594} \approx 0.167$$</p>
+<p><strong>Only ≈ 17%!</strong> Even with a 99%-accurate test, a positive result usually means you're healthy — because the disease is rare. This surprises almost everyone; it's the <em>false positive paradox</em>.</p>
+</blockquote>
+<hr />
+<h2>3.6 Prior and Posterior Probability</h2>
+<ul>
+<li><strong>Prior:</strong> probability <em>before</em> new evidence — either an informed guess, historical data, or a reasoned estimate.</li>
+<li><strong>Posterior:</strong> probability <em>after</em> incorporating evidence via Bayes' theorem.</li>
+</ul>
+<p>Every update applies Bayes once; repeated updating = sequentially reusing the posterior as the new prior. This is the engine of Bayesian statistics (Module 13).</p>
+<blockquote>
+<p><strong>Example.</strong> The chance a coin is double-headed: prior $\frac{1}{1000}$. You flip it 5 times — all heads. Posterior:
+$$P(\text{rigged} \mid 5H) = \frac{1 \cdot 0.001}{1 \cdot 0.001 + (1/2)^5 \cdot 0.999} \approx 0.031$$
+One test of 5 heads raised belief from 0.1% to 3.1%. Ten heads would give ~50%. Evidence accumulates.</p>
+</blockquote>
+<hr />
+<h2>3.7 Independence</h2>
+<p>Events $A$ and $B$ are <strong>independent</strong> if knowledge of one gives <em>no</em> information about the other:</p>
+<p>$$P(A \mid B) = P(A) \quad \text{or equivalently} \quad \boxed{P(A \cap B) = P(A)\,P(B)}$$</p>
+<p><strong>Never use intuition alone — use the definition.</strong> Independence is a mathematical property of the probability, not a statement about causation.</p>
+<blockquote>
+<p><strong>Example 1.</strong> Roll two dice. $A$ = &quot;first die is even&quot;, $B$ = &quot;second die is even&quot;. $P(A)P(B) = \frac12 \cdot \frac12 = \frac14 = P(\text{both even})$. Independent. ✓</p>
+<p><strong>Example 2.</strong> Roll one die. $A$ = &quot;roll even&quot;, $B$ = &quot;roll less than 3&quot; = {1,2}. $P(A)P(B) = \frac12 \cdot \frac13 = \frac16$, but $P(A\cap B) = P(\{2\}) = \frac16$. Independent — even though they involve the <em>same</em> roll! Disjoint ≠ independent.</p>
+<p><strong>Example 3.</strong> Disjoint events with positive probability are NEVER independent (if $A$ happens, $B$ can't): $P(A \cap B) = 0 \ne P(A)P(B) > 0$.</p>
+</blockquote>
+<p><strong>Generalizing to $n$ events:</strong></p>
+<ul>
+<li><strong>Pairwise independence:</strong> $P(A_i \cap A_j) = P(A_i)P(A_j)$ for every pair.</li>
+<li><strong>Mutual independence:</strong> the product rule holds for <em>every</em> subset: $P(A_{i_1}\cap \cdots \cap A_{i_k}) = \prod P(A_{i_j})$.</li>
+</ul>
+<p><strong>Important:</strong> Pairwise independence does <strong>not</strong> imply mutual independence.</p>
+<blockquote>
+<p><strong>Counterexample (three events, pairwise but not mutual).</strong> Toss two coins.</p>
+<ul>
+<li>$A$ = &quot;first coin H&quot;, $B$ = &quot;second coin H&quot;, $C$ = &quot;the two coins match&quot;.</li>
+<li>$P(A\cap C) = P(\{HH\}) = \frac14 = P(A)P(C)$. Similarly $P(B\cap C) = \frac14$. And $P(A\cap B) = \frac14$. So pairwise independent.</li>
+<li>But $P(A \cap B \cap C) = P(\{HH\}) = \frac14 \neq P(A)P(B)P(C) = \frac18$. <strong>Not mutually independent.</strong></li>
+</ul>
+</blockquote>
+<hr />
+<h2>3.8 Conditional Independence</h2>
+<p>Events $A$ and $B$ are <strong>conditionally independent given $C$</strong> if, <em>inside the world where $C$ is known</em>, they are independent:</p>
+<p>$$P(A \cap B \mid C) = P(A \mid C)\, P(B \mid C)$$</p>
+<blockquote>
+<p><strong>Trap:</strong> Independence given $C$ does <strong>not</strong> imply unconditional independence, and vice versa. This is the heart of <em>Simpson's paradox</em> (§3.11) and of how graphical models (Module 14) encode beliefs.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example.</strong> $C$ = &quot;coin is biased toward heads&quot;. Given $C$, two flips are independent. But unconditionally (mixing over fair/biased coins), flips become <em>dependent</em> — one head makes another head more likely because it hints the coin is biased. So: conditionally independent, but not independent unconditionally.</p>
+</blockquote>
+<hr />
+<h2>3.9 Diagnostic Testing</h2>
+<p>Medical/screening tests are the canonical application. Define:</p>
+<ul>
+<li><strong>Sensitivity</strong> = $P(\text{test}+ \mid \text{disease})$ — how well the test finds real cases.</li>
+<li><strong>Specificity</strong> = $P(\text{test}- \mid \text{no disease})$ — how well it avoids crying wolf.</li>
+<li><strong>False positive rate</strong> = $1 - \text{specificity} = P(\text{test}+ \mid \text{no disease})$.</li>
+<li><strong>False negative rate</strong> = $1 - \text{sensitivity} = P(\text{test}- \mid \text{disease})$.</li>
+<li><strong>Prevalence</strong> = $P(\text{disease})$ (the prior).</li>
+<li><strong>Positive predictive value (PPV)</strong> = $P(\text{disease} \mid \text{test}+)$ — the posterior that actually matters to a patient.</li>
+<li><strong>Negative predictive value (NPV)</strong> = $P(\text{no disease} \mid \text{test}-)$.</li>
+</ul>
+<p>Bayes' theorem connects them:</p>
+<p>$$PPV = \frac{\text{prev} \times \text{sens}}{\text{prev} \times \text{sens} + (1 - \text{prev}) \times (1 - \text{spec})}$$</p>
+<blockquote>
+<p><strong>Example.</strong> Sensitivity 95%, specificity 90%, prevalence 2%.</p>
+<p>$$PPV = \frac{0.02 \times 0.95}{0.02 \times 0.95 + 0.98 \times 0.10} = \frac{0.019}{0.117} \approx 0.162$$</p>
+<p>Only 16% of positive results are real cases. Conclusion: <strong>a great test can still have low PPV when the condition is rare.</strong></p>
+</blockquote>
+<hr />
+<h2>3.10 The False Positive Paradox</h2>
+<p>The paradox: with rare conditions, <em>most positive test results are false positives</em>, even with a highly accurate test. The name &quot;paradox&quot; comes from how unintuitive this feels — but the math is simple: the test must be compared against how rare the disease is.</p>
+<p>$$P(\text{false positive}) \text{ dominates } P(\text{true positive}) \iff (1-\text{prev})(1-\text{spec}) > \text{prev}\cdot\text{sens}$$</p>
+<p><strong>Implication:</strong> Never report &quot;the test is 99% accurate&quot; to a patient without stating the prevalence. Always report <em>posterior</em> probabilities.</p>
+<hr />
+<h2>3.11 Simpson's Paradox</h2>
+<p><strong>Simpson's paradox:</strong> A trend that appears in several separate groups can <em>reverse</em> when the groups are combined. Cause: a lurking/confounding variable, or unequal group sizes.</p>
+<blockquote>
+<p><strong>Classic example.</strong> Two drugs:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Drug A success</th>
+<th>Drug A failure</th>
+<th>Drug B success</th>
+<th>Drug B failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mild cases</td>
+<td>81</td>
+<td>9</td>
+<td>234</td>
+<td>36</td>
+</tr>
+<tr>
+<td>Severe cases</td>
+<td>192</td>
+<td>108</td>
+<td>55</td>
+<td>45</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<ul>
+<li>Mild: A: 81/90 = 90% vs B: 234/270 ≈ 86.7% → A better.</li>
+<li>Severe: A: 192/300 = 64% vs B: 55/100 = 55% → A better.</li>
+<li>Combined: A: 273/390 = 70% vs B: 289/370 ≈ 78% → <strong>B &quot;looks&quot; better!</strong></li>
+</ul>
+<p>Explanation: Drug A was tested on more severe cases (300 severe vs 90 mild), which drags down its overall average. Drug B was mostly tested on mild cases. The group structure hides the truth: <strong>drug A is better in every severity class.</strong></p>
+</blockquote>
+<p><strong>Lessons:</strong></p>
+<ul>
+<li>Always condition on the confounder (here, severity).</li>
+<li>Aggregated data can lie. This is a leading cause of &quot;data science&quot; errors.</li>
+<li>Mathematically: it's perfectly possible for $P(\text{success}\mid A, \text{mild}) > P(\text{success}\mid B, \text{mild})$ and $P(\text{success}\mid A, \text{severe}) > P(\text{success}\mid B, \text{severe})$ while $P(\text{success}\mid A) < P(\text{success}\mid B)$.</li>
+</ul>
+<hr />
+<h2>3.12 Reliability Systems</h2>
+<p>Conditional probability models how systems fail, using series and parallel structures. Assume components fail independently, each with reliability $r_i = P(\text{component } i \text{ works})$.</p>
+<ul>
+<li>
+<p><strong>Series system</strong> (all must work): works iff all components work.
+$$R = r_1 r_2 \cdots r_n$$
+Reliability <em>decreases</em> fast with $n$ — &quot;chains are only as strong as their weakest link.&quot;</p>
+</li>
+<li>
+<p><strong>Parallel system</strong> (any one works): fails iff all fail.
+$$R = 1 - (1-r_1)(1-r_2)\cdots(1-r_n)$$
+Redundancy <em>increases</em> reliability — &quot;backup systems.&quot;</p>
+</li>
+<li>
+<p><strong>Mixed systems:</strong> decompose into series/parallel blocks.</p>
+</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> A laptop needs CPU and at least one of two redundant power supplies to work. CPU reliability 0.99, each supply 0.95.</p>
+<ul>
+<li>Parallel supplies: $R = 1 - (0.05)(0.05) = 0.9975$.</li>
+<li>Overall: $0.99 \times 0.9975 = 0.9875$.</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>Example (n out of k).</strong> A server farm needs at least 3 of 4 machines, each 0.9 reliable.
+$$R = \binom{4}{3}0.9^3(0.1) + \binom{4}{4}0.9^4 = 4(0.0729)(0.1) + 0.6561 = 0.9477$$</p>
+</blockquote>
+<hr />
+<h2>3.13 Probability Updates (Sequential Learning)</h2>
+<p>Updating beliefs over time is just repeated Bayes:</p>
+<p>$$\text{Prior}_0 \xrightarrow{\text{evidence } E_1} \text{Posterior}_1 = \text{Prior}_1 \xrightarrow{\text{evidence } E_2} \text{Posterior}_2 \to \cdots$$</p>
+<p><strong>Independence of evidence given the hypothesis</strong> is the standard assumption (Naive Bayes style): if evidence pieces are conditionally independent given the cause, then</p>
+<p>$$P(H \mid E_1, \ldots, E_n) \propto P(H) \prod_{i=1}^n P(E_i \mid H)$$</p>
+<blockquote>
+<p><strong>Example.</strong> A spam filter: a message has words &quot;FREE&quot; and &quot;PRIZE&quot;. Given a spam email, &quot;FREE&quot; appears with prob 0.3; given a ham email, 0.05. Similarly &quot;PRIZE&quot;: 0.2 in spam, 0.01 in ham. Prior spam rate 0.1.</p>
+<p>$$P(\text{spam} \mid E_1, E_2) \propto 0.1 \times 0.3 \times 0.2 = 0.006$$
+$$P(\text{ham} \mid E_1, E_2) \propto 0.9 \times 0.05 \times 0.01 = 0.00045$$
+$$P(\text{spam} \mid \ldots) = \frac{0.006}{0.006+0.00045} \approx 0.93$$</p>
+<p>Each word raised the spam probability; together they make it 93% likely spam.</p>
+</blockquote>
+<hr />
+<h2>3.14 Worked Problems</h2>
+<p><strong>Problem 1.</strong> Urn: 3 red, 2 blue. Draw 2 without replacement. $P(\text{second is blue} \mid \text{first is red})$?</p>
+<ul>
+<li>After first red: 2 red, 2 blue left → $\frac{2}{4} = \frac12$.</li>
+</ul>
+<p><strong>Problem 2.</strong> Two factories, A and B. A produces 40% of goods, B 60%. Defect rates: A 5%, B 10%. A randomly chosen defective product: what's the probability it came from A?</p>
+<ul>
+<li>$P(A \mid D) = \frac{P(D\mid A)P(A)}{P(D)} = \frac{0.05 \times 0.40}{0.05 \times 0.40 + 0.10 \times 0.60} = \frac{0.02}{0.08} = 0.25$.</li>
+</ul>
+<p><strong>Problem 3.</strong> $P(A) = 0.5$, $P(B) = 0.4$, $P(A \cap B) = 0.2$.</p>
+<ul>
+<li>$P(A \mid B) = 0.2/0.4 = 0.5 = P(A)$ → independent! ✓</li>
+<li>$P(A \cup B) = 0.5 + 0.4 - 0.2 = 0.7$.</li>
+</ul>
+<p><strong>Problem 4.</strong> Monty Hall (famous). 3 doors, 1 car, 2 goats. You pick door 1. Monty (who knows where the car is) opens a goat door, then offers to switch.</p>
+<ul>
+<li>If you always switch, you win unless your initial pick had the car: $P(\text{win by switching}) = \frac23$.</li>
+<li>If you stay: $\frac13$.</li>
+<li><em>Why:</em> conditioned on Monty's action, the remaining closed door carries the car with probability $\frac23$. (Work it out with Bayes; note Monty's strategy matters — he <em>must</em> reveal a goat and never reveal the car.)</li>
+</ul>
+<p><strong>Problem 5.</strong> Prove independence $\Rightarrow$ independence of complements:</p>
+<ul>
+<li>$P(A^c \cap B) = P(B) - P(A \cap B) = P(B) - P(A)P(B) = P(B)(1-P(A)) = P(A^c)P(B)$. ✓</li>
+</ul>
+<hr />
+<h2>3.15 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Confusing $P(A\mid B)$ with $P(B \mid A)$</strong> — the prosecutor's fallacy. &quot;Test positive given sick&quot; ≠ &quot;sick given test positive.&quot;</li>
+<li><strong>Forgetting to divide by $P(B)$</strong> — conditional probabilities must be renormalized.</li>
+<li><strong>Calling disjoint events independent</strong> — they're the opposite.</li>
+<li><strong>Assuming independence</strong> — verify $P(A\cap B) = P(A)P(B)$.</li>
+<li><strong>Aggregating across groups</strong> without checking for confounders (Simpson's paradox).</li>
+<li><strong>Saying &quot;it's 50/50&quot; for mutually exclusive two-outcome problems</strong> — outcomes may not be equally likely.</li>
+</ol>
+<hr />
+<h2>3.16 Key Takeaways</h2>
+<ul>
+<li>$P(A \mid B) = \frac{P(A \cap B)}{P(B)}$; conditional probability shrinks the sample space.</li>
+<li>Multiplication rule: $P(A\cap B) = P(A\mid B)P(B)$; chain rule extends to $n$ events.</li>
+<li>Law of total probability: $P(A) = \sum_i P(A\mid B_i)P(B_i)$ over any partition.</li>
+<li>Bayes' theorem: $\text{Posterior} \propto \text{Likelihood} \times \text{Prior}$.</li>
+<li>Independence: $P(A\cap B) = P(A)P(B)$; pairwise ≠ mutual; independent ≠ disjoint.</li>
+<li>Conditional independence is its own concept and does not imply (or follow from) unconditional independence.</li>
+<li>False positive paradox and Simpson's paradox are real-world traps — always condition properly.</li>
+<li>Reliability: series multiplies, parallel complements, $k$-of-$n$ uses the binomial formula.</li>
+</ul>
+<p><strong>Next:</strong> Module 4 — Random variables: turning outcomes into numbers.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

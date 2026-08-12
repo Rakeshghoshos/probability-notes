@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 04: Random Variables And Discrete Distributions</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 04: Random Variables And Discrete Distributions</span><span class="spacer"></span><a href="../modules/03-conditional-probability-and-independence.html">&larr; Prev</a><a href="../modules/05-continuous-random-variables.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 4: Random Variables and Discrete Distributions</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> Until now we worked with events (&quot;the die shows even&quot;). Real problems need <em>numbers</em> (&quot;how many times does 6 come up in 10 rolls?&quot;, &quot;how much money do I expect to win?&quot;). A <strong>random variable</strong> turns outcomes into numbers, and a <strong>distribution</strong> tells you which numbers are likely. This is the heart of elementary probability.</p>
+</blockquote>
+<hr />
+<h2>4.1 Random Variables</h2>
+<p>A <strong>random variable</strong> (RV), usually written $X$, $Y$, $Z$, is a function that assigns a real number to each outcome of a random experiment.</p>
+<p>$$X : \Omega \to \mathbb{R}$$</p>
+<blockquote>
+<p><strong>Example.</strong> Flip two coins. Outcomes $\{HH, HT, TH, TT\}$. Let $X$ = number of heads. Then:</p>
+<ul>
+<li>$X(HH) = 2$, $X(HT) = 1$, $X(TH) = 1$, $X(TT) = 0$.</li>
+</ul>
+</blockquote>
+<p><strong>Why call it &quot;random&quot;?</strong> The value isn't known until the experiment runs. After the experiment, $X$ takes a <em>definite</em> value; before, $X$ is a &quot;random number&quot; whose behavior is described by its distribution.</p>
+<p><strong>Types:</strong></p>
+<ul>
+<li><strong>Discrete RV:</strong> takes a countable set of values (e.g., counts). Examples: number of heads, number of customers, number of defects.</li>
+<li><strong>Continuous RV:</strong> takes any value in an interval (Module 5). Examples: height, time, temperature.</li>
+</ul>
+<blockquote>
+<p><strong>Notation convention:</strong> capital $X$ = the random variable; lowercase $x$ = a specific value it might take. $P(X = x)$ = probability that the RV equals that specific value.</p>
+</blockquote>
+<hr />
+<h2>4.2 Discrete Random Variables and the Probability Mass Function</h2>
+<p>A <strong>probability mass function (PMF)</strong>, written $p(x) = P(X = x)$, gives the probability of each possible value of a discrete RV.</p>
+<p><strong>Properties:</strong></p>
+<ol>
+<li>$p(x) \ge 0$ for all $x$.</li>
+<li>$\sum_{\text{all } x} p(x) = 1$ (the probabilities over all values must sum to 1).</li>
+<li>For any event $A$: $P(X \in A) = \sum_{x \in A} p(x)$.</li>
+</ol>
+<blockquote>
+<p><strong>Example.</strong> $X$ = number of heads in 2 flips.
+$$p(0) = \frac14, \quad p(1) = \frac12, \quad p(2) = \frac14$$
+Check: $\frac14 + \frac12 + \frac14 = 1$. ✓</p>
+<p>$P(X \ge 1) = p(1) + p(2) = \frac34$.</p>
+</blockquote>
+<hr />
+<h2>4.3 Cumulative Distribution Function</h2>
+<p>The <strong>CDF</strong> is defined for <em>any</em> RV (discrete or continuous):</p>
+<p>$$F(x) = P(X \le x)$$</p>
+<p><strong>Properties:</strong></p>
+<ul>
+<li>$F$ is non-decreasing.</li>
+<li>$\lim_{x\to -\infty} F(x) = 0$, $\lim_{x \to +\infty} F(x) = 1$.</li>
+<li>$F$ is right-continuous.</li>
+<li>$P(a < X \le b) = F(b) - F(a)$.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> For $X$ = heads in 2 flips:
+$$F(x) = \begin{cases} 0 & x < 0 \\ \frac14 & 0 \le x < 1 \\ \frac34 & 1 \le x < 2 \\ 1 & x \ge 2 \end{cases}$$</p>
+</blockquote>
+<p>For discrete RVs, the CDF is a &quot;staircase&quot;; jumps happen at the values with positive PMF, and the jump size equals the PMF value.</p>
+<hr />
+<h2>4.4 Support of a Random Variable</h2>
+<p>The <strong>support</strong> of $X$ is the set of values where the PMF (or PDF) is positive — the values that can actually occur.</p>
+<blockquote>
+<p><strong>Examples:</strong></p>
+<ul>
+<li>Heads in 2 flips: support $\{0, 1, 2\}$.</li>
+<li>Poisson: support $\{0, 1, 2, \ldots\}$ (all non-negative integers).</li>
+<li>Uniform on $[a,b]$: support $[a,b]$.</li>
+</ul>
+</blockquote>
+<hr />
+<h2>4.5 Expectation (Expected Value, Mean)</h2>
+<p>The <strong>expectation</strong> $E[X]$ is the &quot;long-run average&quot; — if you repeat the experiment many times, the average of the observed values settles near $E[X]$.</p>
+<p>$$\boxed{E[X] = \sum_x x\, p(x)}$$</p>
+<p>Weight each value by its probability.</p>
+<blockquote>
+<p><strong>Example.</strong> Fair die: $E[X] = \sum_{i=1}^6 i \cdot \frac16 = \frac{21}{6} = 3.5$.</p>
+</blockquote>
+<p><strong>For any function $g$:</strong>
+$$E[g(X)] = \sum_x g(x)\, p(x)$$</p>
+<p><strong>Linearity (huge):</strong> for any constants $a, b$ and any RVs $X, Y$,
+$$\boxed{E[aX + b] = aE[X] + b} \qquad \boxed{E[X + Y] = E[X] + E[Y]}$$
+Linearity holds even when $X$ and $Y$ are <strong>dependent</strong>. No independence required. This single fact powers dozens of problems.</p>
+<blockquote>
+<p><strong>Example.</strong> 100 coin flips, $X$ = number of heads. $E[X] = \sum_{i=1}^{100} E[I_i] = 100 \times \frac12 = 50$, using indicator variables (below).</p>
+</blockquote>
+<hr />
+<h2>4.6 Variance and Standard Deviation</h2>
+<p>The <strong>variance</strong> measures how spread out the distribution is around the mean — the average squared deviation:</p>
+<p>$$\boxed{\operatorname{Var}(X) = E[(X - E[X])^2] = E[X^2] - (E[X])^2}$$</p>
+<p>The <strong>standard deviation</strong> is $\sigma_X = \sqrt{\operatorname{Var}(X)}$ — the &quot;typical&quot; distance from the mean, in the same units as $X$.</p>
+<blockquote>
+<p><strong>Example.</strong> Fair die. $E[X] = 3.5$.
+$$E[X^2] = \sum_{i=1}^6 i^2 \cdot \frac16 = \frac{91}{6} \approx 15.17$$
+$$\operatorname{Var}(X) = \frac{91}{6} - (3.5)^2 = 15.17 - 12.25 = 2.9167, \qquad \sigma \approx 1.708$$</p>
+</blockquote>
+<p><strong>Properties:</strong></p>
+<ul>
+<li>$\operatorname{Var}(aX + b) = a^2 \operatorname{Var}(X)$ (adding a constant doesn't change spread; scaling multiplies the spread).</li>
+<li>If $X$ and $Y$ are <em>independent</em>: $\operatorname{Var}(X+Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$.</li>
+<li>If dependent, there's a covariance correction (Module 6).</li>
+</ul>
+<hr />
+<h2>4.7 Moments</h2>
+<p>The <strong>$k$-th raw moment</strong> is $E[X^k]$. The <strong>$k$-th central moment</strong> is $E[(X - E[X])^k]$.</p>
+<ul>
+<li>$E[X]$ = first raw moment = mean.</li>
+<li>$E[X^2]$ = second raw moment; $\operatorname{Var}(X) = E[X^2] - (E[X])^2$.</li>
+<li>Third central moment → <strong>skewness</strong> (asymmetry): positive = long right tail.</li>
+<li>Fourth central moment → <strong>kurtosis</strong> (tail heaviness / peakedness).</li>
+</ul>
+<p>Standardized versions:</p>
+<ul>
+<li>Skewness: $\text{Skew}(X) = E[((X-\mu)/\sigma)^3]$.</li>
+<li>Excess kurtosis: $\text{Kurt}(X) = E[((X-\mu)/\sigma)^4] - 3$.</li>
+</ul>
+<blockquote>
+<p><strong>Why care?</strong> Finance uses skew and kurtosis to model returns; ML uses moments for diagnostics. Moments also connect to generating functions (Module 8).</p>
+</blockquote>
+<hr />
+<h2>4.8 Quantiles, Median, and Mode</h2>
+<ul>
+<li><strong>Quantile $q_p$</strong> (or $p$-th percentile): the smallest $x$ with $F(x) \ge p$. The 0.5 quantile is the median.</li>
+<li><strong>Median:</strong> a value with $P(X \le \text{med}) \ge 0.5$ and $P(X \ge \text{med}) \ge 0.5$. Half the mass below, half above.</li>
+<li><strong>Mode:</strong> a value that maximizes the PMF (or PDF) — the most likely value.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> PMF $p(0)=0.1$, $p(1)=0.3$, $p(2)=0.4$, $p(3)=0.2$.</p>
+<ul>
+<li>Mean $= 0(0.1)+1(0.3)+2(0.4)+3(0.2) = 1.7$.</li>
+<li>Mode $= 2$ (highest probability).</li>
+<li>Median: smallest $x$ with $F(x)\ge 0.5$. $F(1) = 0.4 < 0.5$, $F(2) = 0.8 \ge 0.5$ → median $= 2$.</li>
+</ul>
+</blockquote>
+<hr />
+<h2>4.9 Indicator Random Variables</h2>
+<p>The <strong>indicator</strong> of an event $A$ is $I_A = 1$ if $A$ happens, $0$ otherwise.</p>
+<p><strong>Golden facts:</strong></p>
+<ul>
+<li>$E[I_A] = P(A)$.</li>
+<li>$\operatorname{Var}(I_A) = P(A)(1 - P(A))$.</li>
+<li>Counting = sum of indicators: $N = \sum I_{A_i}$ counts how many of the events occurred.</li>
+</ul>
+<blockquote>
+<p><strong>Example.</strong> $X$ = number of heads in $n$ flips $= \sum_{i=1}^n I_i$ where $I_i$ = &quot;flip $i$ is heads&quot;. Then
+$$E[X] = n \cdot \frac12 = \frac n2$$
+by linearity, with zero effort. This is the standard trick for the coupon collector problem (Module 2) and much more.</p>
+</blockquote>
+<hr />
+<h2>4.10 Linearity of Expectation — The Secret Weapon</h2>
+<p>$$E\left[\sum_{i=1}^{n} X_i\right] = \sum_{i=1}^{n} E[X_i] \qquad \text{regardless of dependence}$$</p>
+<p>This is <em>always true</em> (given finite means). No independence assumption needed.</p>
+<blockquote>
+<p><strong>Example (random permutation).</strong> $n$ people get hats back randomly. $X$ = number who get their own hat. Let $I_i$ = &quot;person $i$ gets own hat&quot;. Then $P(I_i = 1) = \frac{1}{n}$, so $E[X] = n \cdot \frac1n = 1$. <em>On average exactly one person gets their own hat back, no matter how big $n$ is.</em> The distribution (Module 2 matching problem) is approximately Poisson(1).</p>
+</blockquote>
+<hr />
+<h2>4.11 Discrete Distribution Cheat Sheet</h2>
+<h3>Bernoulli $X \sim \text{Bernoulli}(p)$</h3>
+<p>Single trial, success probability $p$.
+$$P(X=1) = p, \quad P(X=0) = 1-p$$
+$$E[X] = p, \quad \operatorname{Var}(X) = p(1-p)$$</p>
+<h3>Binomial $X \sim \text{Binomial}(n, p)$</h3>
+<p>Number of successes in $n$ independent Bernoulli($p$) trials.
+$$P(X=k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k = 0, \ldots, n$$
+$$E[X] = np, \quad \operatorname{Var}(X) = np(1-p)$$</p>
+<blockquote>
+<p><strong>Example.</strong> 10 free throws, each 70%: $P(\text{exactly 8}) = \binom{10}{8}(0.7)^8(0.3)^2 \approx 0.2335$.</p>
+</blockquote>
+<p><strong>Binomial = sum of i.i.d. Bernoullis.</strong> If $X_i \sim \text{Bernoulli}(p)$ independent, $X = \sum X_i \sim \text{Binomial}(n,p)$.</p>
+<h3>Geometric $X \sim \text{Geometric}(p)$</h3>
+<p>Number of <em>trials until the first success</em> (support $\{1,2,\ldots\}$).
+$$P(X=k) = (1-p)^{k-1} p$$
+$$E[X] = \frac{1}{p}, \quad \operatorname{Var}(X) = \frac{1-p}{p^2}$$</p>
+<p><strong>Memoryless property:</strong> $P(X > n+m \mid X > n) = P(X > m)$. The process &quot;forgets&quot; the past — like a new coin that always restarts.</p>
+<blockquote>
+<p><strong>Example.</strong> Roll a die until you get a 6. Expected rolls $= \frac{1}{1/6} = 6$.</p>
+</blockquote>
+<p><em>(Note: some books define Geometric as the number of <em>failures before</em> the first success, support $\{0,1,\ldots\}$ — always check the book's convention.)</em></p>
+<h3>Negative Binomial $X \sim \text{NB}(r, p)$</h3>
+<p>Number of trials until the $r$-th success.
+$$P(X=k) = \binom{k-1}{r-1} p^r (1-p)^{k-r}, \quad k \ge r$$
+$$E[X] = \frac{r}{p}, \quad \operatorname{Var}(X) = \frac{r(1-p)}{p^2}$$</p>
+<blockquote>
+<p><strong>Example.</strong> Rolls of a die until the 3rd 6: expected $\frac{3}{1/6} = 18$ rolls.</p>
+</blockquote>
+<h3>Hypergeometric</h3>
+<p>$N$ items, $K$ &quot;success&quot; items. Draw $n$ <strong>without replacement</strong>. Number of successes $X$:
+$$P(X=k) = \frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}}$$
+$$E[X] = n\frac{K}{N}$$
+Note: unlike binomial, draws are <em>not</em> independent, and $X$ is bounded by $\min(K, n)$.</p>
+<blockquote>
+<p><strong>Example.</strong> 10 light bulbs, 3 defective. Draw 4. $P(\text{exactly 1 defective}) = \frac{\binom{3}{1}\binom{7}{3}}{\binom{10}{4}} = \frac{105}{210} = \frac12$.</p>
+</blockquote>
+<h3>Poisson $X \sim \text{Poisson}(\lambda)$</h3>
+<p>Counts of rare events in a fixed interval: support $\{0,1,2,\ldots\}$.
+$$P(X=k) = \frac{e^{-\lambda}\lambda^k}{k!}$$
+$$E[X] = \lambda, \quad \operatorname{Var}(X) = \lambda$$</p>
+<p>Mean = variance is the signature of Poisson.</p>
+<blockquote>
+<p><strong>Example.</strong> A store averages 5 customers/hour. $P(\text{exactly 3 in an hour}) = \frac{e^{-5}5^3}{3!} \approx 0.140$.</p>
+</blockquote>
+<hr />
+<h2>4.12 Poisson Approximation to the Binomial</h2>
+<p>When $n$ is large and $p$ is small (with $np = \lambda$ moderate, rule of thumb: $n \ge 100$, $p \le 0.05$):</p>
+<p>$$\text{Binomial}(n, p) \approx \text{Poisson}(np)$$</p>
+<p>$$P(X=k) = \binom{n}{k}p^k(1-p)^{n-k} \approx \frac{e^{-np}(np)^k}{k!}$$</p>
+<blockquote>
+<p><strong>Example.</strong> 1000 people, each has a 0.002 chance of a rare side effect. Number affected $X$.</p>
+<ul>
+<li>Exact: $P(X = 3) = \binom{1000}{3}(0.002)^3(0.998)^{997} \approx 0.1804$.</li>
+<li>Poisson($\lambda = 2$): $P(X=3) = \frac{e^{-2} 2^3}{3!} \approx 0.1804$. ✓</li>
+</ul>
+<p>Reason it works: rare successes are &quot;approximately independent&quot; when spread over many trials.</p>
+</blockquote>
+<hr />
+<h2>4.13 Multinomial Distribution</h2>
+<p>The $k$-outcome generalization of binomial. $n$ independent trials, outcome $i$ has probability $p_i$ (with $\sum p_i = 1$). Counts $X_1, \ldots, X_k$ (with $\sum X_i = n$):</p>
+<p>$$P(X_1 = n_1, \ldots, X_k = n_k) = \frac{n!}{n_1! \cdots n_k!}\, p_1^{n_1} \cdots p_k^{n_k}$$</p>
+<p>Each marginal $X_i \sim \text{Binomial}(n, p_i)$, with $E[X_i] = np_i$.</p>
+<blockquote>
+<p><strong>Example.</strong> Rolling a die 10 times: $P(\text{3 ones, 2 twos, 5 others}) = \frac{10!}{3!\,2!\,5!}\left(\frac16\right)^3\left(\frac16\right)^2\left(\frac23\right)^5$.</p>
+</blockquote>
+<hr />
+<h2>4.14 Discrete Uniform Distribution</h2>
+<p>All $n$ values equally likely: $X \sim \text{Unif}\{a, a+1, \ldots, b\}$, $n = b-a+1$.
+$$P(X = k) = \frac{1}{n}, \quad E[X] = \frac{a+b}{2}, \quad \operatorname{Var}(X) = \frac{n^2 - 1}{12}$$</p>
+<blockquote>
+<p><strong>Example.</strong> A fair die: $E = 3.5$, $\operatorname{Var} = \frac{36-1}{12} = \frac{35}{12} \approx 2.92$. ✓ (matches §4.6)</p>
+</blockquote>
+<hr />
+<h2>4.15 Zipf Distribution</h2>
+<p>$$P(X = k) = \frac{1/k^s}{\sum_{j=1}^{N} 1/j^s}, \quad k = 1, \ldots, N$$</p>
+<p>A heavy-tailed power law: small values are extremely common, large values rare but with long tail. With $s=1$ it's the classic Zipf law.</p>
+<blockquote>
+<p><strong>Example.</strong> Word frequencies in natural language follow approximately Zipf: the most common word appears about twice as often as the second, three times as often as the third, etc. Same pattern in city populations, web page popularity.</p>
+</blockquote>
+<hr />
+<h2>4.16 Benford's Law</h2>
+<p><strong>Benford's law:</strong> in many real-world datasets, the first significant digit $D$ is not uniform:</p>
+<p>$$P(D = d) = \log_{10}\left(1 + \frac{1}{d}\right), \quad d = 1, \ldots, 9$$</p>
+<table>
+<thead>
+<tr>
+<th>$d$</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$P$</td>
+<td>0.301</td>
+<td>0.176</td>
+<td>0.125</td>
+<td>0.097</td>
+<td>0.079</td>
+<td>0.067</td>
+<td>0.058</td>
+<td>0.051</td>
+<td>0.046</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Uses:</strong> fraud detection in accounting (fake numbers don't follow Benford), audit of data integrity.</p>
+<p><strong>Why?</strong> Quantities spanning multiple orders of magnitude spend equal <em>log-time</em> in each order. The relative spacing of numbers (1 vs 9) makes small leading digits more likely.</p>
+<p><strong>Caveat:</strong> works only for naturally spanning datasets, not for constrained ranges like heights (130–200 cm).</p>
+</blockquote>
+<hr />
+<h2>4.17 Worked Problems</h2>
+<p><strong>Problem 1.</strong> $X \sim \text{Binomial}(20, 0.4)$. Find $E[X]$, $\operatorname{Var}(X)$, $P(X = 7)$.</p>
+<ul>
+<li>$E[X] = 20(0.4) = 8$, $\operatorname{Var}(X) = 20(0.4)(0.6) = 4.8$.</li>
+<li>$P(X=7) = \binom{20}{7}(0.4)^7(0.6)^{13} \approx 0.1659$.</li>
+</ul>
+<p><strong>Problem 2.</strong> A fair die is rolled until a 6 appears. Expected number of rolls, and $P(\text{first 6 on roll 4})$?</p>
+<ul>
+<li>$E = 6$; $P(X=4) = (5/6)^3 (1/6) = \frac{125}{1296} \approx 0.096$.</li>
+</ul>
+<p><strong>Problem 3.</strong> The number of emails/hour is Poisson(12). $P(\text{more than 14 in an hour})$?</p>
+<ul>
+<li>$P(X > 14) = 1 - \sum_{k=0}^{14} \frac{e^{-12}12^k}{k!} \approx 0.228$.</li>
+</ul>
+<p><strong>Problem 4.</strong> 5 distinct gifts to 3 kids randomly (each gift to a random kid). $X$ = number of gifts the first kid gets.</p>
+<ul>
+<li>Each gift lands with kid 1 with prob $\frac13$; independent → $X \sim \text{Binomial}(5, \frac13)$.</li>
+<li>$E[X] = 5/3$, $P(X=0) = (2/3)^5$.</li>
+</ul>
+<p><strong>Problem 5.</strong> Show $\operatorname{Var}(X) = E[X^2] - (E[X])^2$.</p>
+<ul>
+<li>$\operatorname{Var}(X) = E[(X - \mu)^2] = E[X^2 - 2\mu X + \mu^2] = E[X^2] - 2\mu E[X] + \mu^2 = E[X^2] - 2\mu^2 + \mu^2 = E[X^2] - \mu^2$. ✓</li>
+</ul>
+<hr />
+<h2>4.18 Key Takeaways</h2>
+<ul>
+<li>Random variables map outcomes → numbers; $p(x)$ PMF summarizes discrete probabilities.</li>
+<li>CDF $F(x) = P(X \le x)$ works for every RV.</li>
+<li>$E[X] = \sum x p(x)$; $\operatorname{Var}(X) = E[X^2] - (E[X])^2$; $\sigma = \sqrt{\operatorname{Var}}$.</li>
+<li><strong>Linearity of expectation holds without independence</strong> — use indicators to count.</li>
+<li>Master the canonical distributions: Bernoulli, Binomial, Geometric, Negative Binomial, Hypergeometric, Poisson, Multinomial, Discrete Uniform, Zipf, Benford.</li>
+<li>Poisson ≈ Binomial when $n$ large, $p$ small, $\lambda = np$ moderate.</li>
+</ul>
+<p><strong>Next:</strong> Module 5 — Continuous random variables and their densities.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

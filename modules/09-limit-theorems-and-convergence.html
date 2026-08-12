@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 09: Limit Theorems And Convergence</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 09: Limit Theorems And Convergence</span><span class="spacer"></span><a href="../modules/08-generating-functions-and-transforms.html">&larr; Prev</a><a href="../modules/10-measure-theoretic-probability.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 9: Limit Theorems and Convergence</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> This is where probability becomes deep. &quot;What happens to averages of many random variables?&quot; The Law of Large Numbers says averages converge to expectations. The Central Limit Theorem says the <em>fluctuations</em> of those averages are always (approximately) normal. To state these rigorously, we first need to understand what &quot;converges&quot; even means for random objects — there are several distinct modes, and they don't all mean the same thing. This module is the crown of elementary probability.</p>
+</blockquote>
+<hr />
+<h2>9.1 Why Convergence Matters</h2>
+<p>We have a sequence $X_1, X_2, \ldots$ of random variables and we want to talk about &quot;$X_n \to X$&quot;. But random variables aren't numbers — the sequence $(X_n)$ is a different random function on each sample path. So we need several precise meanings.</p>
+<hr />
+<h2>9.2 Modes of Convergence</h2>
+<h3>(a) Convergence in Distribution (Weak Convergence)</h3>
+<p>Write $X_n \xrightarrow{d} X$ or $X_n \Rightarrow X$:
+$$F_{X_n}(x) \to F_X(x) \quad \text{at every continuity point of } F_X$$</p>
+<p><em>Interpretation:</em> the distribution laws become indistinguishable. Used in the CLT.</p>
+<blockquote>
+<p><strong>Example.</strong> $X_n \sim \text{Binomial}(n, 0.5)$, $X = $ some limit law. As $n \to \infty$, the standardized binomial converges in distribution to $N(0,1)$.</p>
+</blockquote>
+<h3>(b) Convergence in Probability</h3>
+<p>$$X_n \xrightarrow{p} X \iff P(|X_n - X| > \varepsilon) \to 0 \quad \forall \varepsilon > 0$$</p>
+<p><em>Interpretation:</em> for large $n$, $X_n$ is almost surely near $X$ — but on any given path there may be infinitely many exceptions (they're rare).</p>
+<h3>(c) Almost Sure Convergence</h3>
+<p>$$X_n \xrightarrow{a.s.} X \iff P\left(\lim_{n\to\infty} X_n = X\right) = 1$$</p>
+<p><em>Interpretation:</em> on almost every sample path, the sequence actually settles down to $X$. The strongest &quot;pointwise&quot; notion.</p>
+<blockquote>
+<p><strong>Example.</strong> $X_n \sim \text{Unif}(0, 1/n)$ (as random variables). Then $X_n \xrightarrow{a.s.} 0$? Yes — since $P(X_n > \varepsilon) = 0$ for $n > 1/\varepsilon$, and paths converge to 0. But if $X_n$ takes value $1/n$ with tiny probability $\frac{1}{n^2}$ and 0 otherwise, it converges in probability but <em>not</em> almost surely (infinitely many spikes occur a.s. by Borel–Cantelli II).</p>
+</blockquote>
+<h3>(d) Convergence in $L^p$</h3>
+<p>$$X_n \xrightarrow{L^p} X \iff E[|X_n - X|^p] \to 0$$</p>
+<ul>
+<li>$L^2$ convergence: mean-square convergence (variance shrinking to 0).</li>
+<li>$L^1$: convergence in expectation.</li>
+</ul>
+<h3>(e) Implication Ladder</h3>
+<p>$$\text{a.s.} \Rightarrow \text{prob} \Rightarrow \text{distribution}$$
+$$L^p \Rightarrow \text{prob} \Rightarrow \text{distribution}$$</p>
+<p>Converse implications generally <strong>fail</strong>. The classic contrast: convergence in probability says the probability of being wrong is small; almost sure convergence says the <em>set of paths that keep misbehaving</em> is null.</p>
+<hr />
+<h2>9.3 Law of Large Numbers (LLN)</h2>
+<p><strong>Setup:</strong> $X_1, X_2, \ldots$ i.i.d., $E[X_i] = \mu$, sample mean $\bar{X}_n = \frac{X_1 + \cdots + X_n}{n}$.</p>
+<h3>Weak Law of Large Numbers (WLLN)</h3>
+<p>$$\bar{X}_n \xrightarrow{p} \mu \qquad \text{i.e.} \quad P(|\bar{X}_n - \mu| > \varepsilon) \to 0$$</p>
+<p><strong>Proof sketch (finite variance case) via Chebyshev:</strong> $E[\bar{X}_n] = \mu$, $\operatorname{Var}(\bar{X}_n) = \sigma^2/n$. Chebyshev gives $P(|\bar{X}_n - \mu| \ge \varepsilon) \le \frac{\sigma^2}{n\varepsilon^2} \to 0$. ✓</p>
+<h3>Strong Law of Large Numbers (SLLN)</h3>
+<p>$$\bar{X}_n \xrightarrow{a.s.} \mu$$</p>
+<p>Path-wise convergence — &quot;the average converges to the mean, almost surely.&quot; This is the mathematically honest version of the frequentist interpretation of probability.</p>
+<blockquote>
+<p><strong>Example.</strong> Flip a fair coin: the fraction of heads converges to $\frac12$ almost surely. It does <em>not</em> mean you'll get exactly half heads, and it does <em>not</em> mean a head must &quot;catch up&quot; after a run of tails (gambler's fallacy!). It means the <em>fraction</em> tends to $\frac12$.</p>
+</blockquote>
+<p><strong>Failure example (Cauchy):</strong> no mean ⇒ no LLN. Sample means of Cauchy data wander forever.</p>
+<hr />
+<h2>9.4 Central Limit Theorem (CLT)</h2>
+<p><strong>The most important theorem in probability.</strong> If $X_1, \ldots, X_n$ are i.i.d. with mean $\mu$ and variance $\sigma^2 > 0$, then as $n \to \infty$:</p>
+<p>$$\boxed{\frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} = \frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{d} N(0,1)}$$</p>
+<p><em>Interpretation:</em> fluctuations around the mean are of order $\sigma/\sqrt{n}$ and are <em>asymptotically normal</em>, regardless of the underlying distribution.</p>
+<p><strong>Finite-sample approximation:</strong> for large $n$,
+$$\bar{X}_n \approx N\left(\mu, \frac{\sigma^2}{n}\right), \qquad S_n \approx N(n\mu, n\sigma^2)$$</p>
+<blockquote>
+<p><strong>Example.</strong> Sum of 1000 uniform(0,1) variables: $E[S] = 500$, $\operatorname{Var}(S) = \frac{1000}{12} \approx 83.33$, $\sigma \approx 9.13$. So $P(S \le 520) \approx \Phi\left(\frac{520-500}{9.13}\right) = \Phi(2.19) \approx 0.986$.</p>
+</blockquote>
+<p><strong>Why universal?</strong> Any sum of many small independent contributions (measurement error, many small risks, many demand drivers) tends to normality. Rule of thumb: $n \ge 30$ often suffices, but heavy skew or heavy tails demand more.</p>
+<p><strong>Continuity-correction for discrete approximations</strong> (optional): for integer-valued $X$, approximate $P(X = k)$ by $\Phi\left(\frac{k + 0.5 - n\mu}{\sigma\sqrt{n}}\right) - \Phi\left(\frac{k - 0.5 - n\mu}{\sigma\sqrt{n}}\right)$.</p>
+<hr />
+<h2>9.5 When Does the CLT Hold? Conditions</h2>
+<p>The i.i.d. CLT needs only finite variance. For <em>non-identical</em> (independent but differently distributed) variables, the Lindeberg and Lyapunov conditions guarantee normality.</p>
+<h3>Lindeberg Condition</h3>
+<p>For independent $X_i$ with $E[X_i] = \mu_i$, variances $\sigma_i^2$, $s_n^2 = \sum \sigma_i^2$:</p>
+<p>$$\forall \varepsilon > 0: \quad \frac{1}{s_n^2}\sum_{i=1}^n E\left[(X_i - \mu_i)^2 \mathbb{1}_{|X_i - \mu_i| > \varepsilon s_n}\right] \to 0$$</p>
+<p><em>Meaning:</em> no single term contributes an outsized share of the total variance (&quot;no dominant term&quot;). This is essentially <em>necessary and sufficient</em> under mild conditions.</p>
+<h3>Lyapunov Condition</h3>
+<p>A simpler sufficient condition: if for some $\delta > 0$,
+$$\frac{1}{s_n^{2+\delta}} \sum_{i=1}^n E\left[|X_i - \mu_i|^{2+\delta}\right] \to 0$$
+then the CLT holds. Lyapunov ⇒ Lindeberg.</p>
+<hr />
+<h2>9.6 Slutsky's Theorem</h2>
+<p>For sequences with $X_n \xrightarrow{d} X$, $A_n \xrightarrow{p} a$, $B_n \xrightarrow{p} b$ (constants):</p>
+<p>$$A_n X_n + B_n \xrightarrow{d} aX + b$$</p>
+<blockquote>
+<p><strong>Example.</strong> $T_n = \frac{\bar{X}_n - \mu}{S_n/\sqrt{n}}$, where $S_n$ is the sample standard deviation (which satisfies $S_n \xrightarrow{p} \sigma$). Slutsky + CLT ⇒ $T_n \xrightarrow{d} N(0,1)$. This is <em>why</em> $t$-statistics work asymptotically even without normality of the population!</p>
+</blockquote>
+<hr />
+<h2>9.7 The Delta Method</h2>
+<p>Propagates CLT normality through a smooth function. If $\sqrt{n}(\bar{X}_n - \mu) \xrightarrow{d} N(0, \sigma^2)$ and $g$ is differentiable with $g'(\mu) \neq 0$:</p>
+<p>$$\sqrt{n}\big(g(\bar{X}_n) - g(\mu)\big) \xrightarrow{d} N\left(0, \sigma^2 (g'(\mu))^2\right)$$</p>
+<blockquote>
+<p><strong>Example (log transform).</strong> Estimate $p$ = fraction of successes. CLT: $\sqrt{n}(\hat{p} - p) \xrightarrow{d} N(0, p(1-p))$. With $g(x) = \ln x$:
+$$\sqrt{n}(\ln \hat{p} - \ln p) \xrightarrow{d} N\left(0, \frac{1-p}{p}\right)$$
+This stabilizes variance and is why logistic regression works on the log-odds scale.</p>
+</blockquote>
+<p><strong>Multivariate delta method:</strong> replaces $g'(\mu)^2 \sigma^2$ with $\nabla g(\mu)^T \Sigma \nabla g(\mu)$.</p>
+<hr />
+<h2>9.8 Law of the Iterated Logarithm (LIL)</h2>
+<p>The CLT says fluctuations are $O(\sqrt{n})$; the LLN says the normalized average → 0. The LIL pins down the exact limsup scale:</p>
+<p>$$\limsup_{n\to\infty} \frac{S_n - n\mu}{\sqrt{2 n \ln\ln n}} = \sigma \quad \text{a.s.}$$</p>
+<p><em>Meaning:</em> the walk essentially reaches the $\pm \sqrt{2n\ln\ln n}$ envelope infinitely often but not beyond — the precise frontier of &quot;how far a random walk strays.&quot;</p>
+<hr />
+<h2>9.9 Stable Distributions</h2>
+<p>The CLT generalizes to variables without finite variance. A distribution is <strong>stable</strong> if it's the limit of appropriately normalized sums of i.i.d. variables (with infinite variance allowed). The general form is parameterized by a stability index $\alpha \in (0, 2]$:</p>
+<ul>
+<li>$\alpha = 2$: <strong>normal</strong> (the only stable distribution with finite variance).</li>
+<li>$\alpha = 1$: <strong>Cauchy</strong>.</li>
+<li>$\alpha = 1.5$: Lévy; intermediate $\alpha$ are $\alpha$-stable laws with heavy tails ($P(|X| > x) \sim c/x^\alpha$).</li>
+</ul>
+<p><strong>Uses:</strong> finance (asset returns often look like heavy-tailed stable laws), physics, signal processing.</p>
+<blockquote>
+<p><strong>Example.</strong> If $X$ is $\alpha$-stable, then $S_n = n^{1/\alpha} X$ in distribution. For Cauchy ($\alpha=1$): sums of $n$ Cauchy variables scale like $n$, not $\sqrt{n}$.</p>
+</blockquote>
+<hr />
+<h2>9.10 Extreme Value Theorem (Fisher–Tippett–Gnedenko)</h2>
+<p>The CLT is about <em>averages</em>; the EVT is about <strong>maxima</strong>. For i.i.d. $X_i$ with suitable regularity, there exist normalizations such that</p>
+<p>$$\frac{M_n - b_n}{a_n} \xrightarrow{d} G, \qquad M_n = \max(X_1, \ldots, X_n)$$</p>
+<p>where $G$ is one of three families (Module 5, §5.21):</p>
+<ul>
+<li><strong>Gumbel</strong> (light tails, e.g., exponential, normal).</li>
+<li><strong>Fréchet</strong> (heavy tails, e.g., Pareto, t).</li>
+<li><strong>Weibull</strong> (bounded, e.g., uniform).</li>
+</ul>
+<p>The <strong>Generalized Extreme Value</strong> distribution unifies them with shape parameter $\xi$.</p>
+<blockquote>
+<p><strong>Example.</strong> &quot;What height levee can survive the 100-year storm?&quot; Model the annual maxima of flood levels with a Gumbel fit and extrapolate.</p>
+</blockquote>
+<hr />
+<h2>9.11 Large Deviations Introduction</h2>
+<p>CLT gives the <em>typical</em> scale of fluctuations; <strong>large deviations</strong> describe <em>exponential-rate</em> probabilities of atypical events.</p>
+<p><strong>Chernoff-style rate function:</strong> for i.i.d. $X_i$, the probability that $\bar{X}_n$ exceeds $a > \mu$ decays exponentially:
+$$P(\bar{X}_n \ge a) \approx e^{-n I(a)}$$</p>
+<p>where $I$ is the <strong>rate function</strong> (Legendre transform of the log-MGF):
+$$I(a) = \sup_{t} \left[ta - \ln M_X(t)\right]$$</p>
+<p><strong>Cramér's theorem</strong> makes this precise. The rate function is convex, non-negative, zero at $a = \mu$ — &quot;rare events cost exponentially in $n$, with the cost measured by $I$.&quot;</p>
+<blockquote>
+<p><strong>Example.</strong> Sum of 100 Bernoulli(0.5). $P(S_{100} \ge 70) \approx e^{-100 I(0.7)}$ with $I(0.7) = \sup_t [0.7t - \ln(0.5 + 0.5 e^t)] \approx 0.182$. So $P \approx e^{-18.2} \approx 1.2 \times 10^{-8}$. (Exact: $\sum_{k=70}^{100}\binom{100}{k}/2^{100} \approx 3.9\times10^{-5}$? Actually exact $\approx 3.9\times10^{-5}$ — the rate exponent here should use the refined bound; large deviations give the <em>exponential order</em>, and constants matter — always treat $\approx$ as &quot;exponential rate&quot;.)</p>
+</blockquote>
+<hr />
+<h2>9.12 Convergence Comparison Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>In distribution</th>
+<th>In probability</th>
+<th>Almost surely</th>
+<th>$L^p$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CDF convergence</td>
+<td>✓ (at continuity pts)</td>
+<td>implies</td>
+<td>implies</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Works with CLT</td>
+<td>yes (main use)</td>
+<td>secondary</td>
+<td>strongest</td>
+<td>strongest for moment arguments</td>
+</tr>
+<tr>
+<td>Ease of proof</td>
+<td>CF (continuity theorem)</td>
+<td>Chebyshev/Markov</td>
+<td>Borel–Cantelli</td>
+<td>direct moment bounds</td>
+</tr>
+<tr>
+<td>Implies LLN type</td>
+<td>—</td>
+<td>WLLN</td>
+<td>SLLN</td>
+<td>$L^2$ gives WLLN</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>9.13 Worked Problems</h2>
+<p><strong>Problem 1.</strong> 100 i.i.d. uniform(0,1). Approximate $P(S_{100} \le 55)$.</p>
+<ul>
+<li>$E[S] = 50$, $\operatorname{Var}(S) = 100/12$, $\sigma = \sqrt{100/12} = 2.887$.</li>
+<li>$z = (55 - 50)/2.887 = 1.732$, $P \approx \Phi(1.732) \approx 0.958$.</li>
+</ul>
+<p><strong>Problem 2.</strong> A die is rolled 600 times. Approximate $P(\text{number of 1s} \ge 120)$.</p>
+<ul>
+<li>$X \sim \text{Binomial}(600, 1/6)$. $\mu = 100$, $\sigma = \sqrt{600 \cdot \frac16 \cdot \frac56} = \sqrt{83.33} = 9.13$.</li>
+<li>With continuity correction: $z = (120 - 0.5 - 100)/9.13 = 2.14$, $P \approx 1 - \Phi(2.14) \approx 0.016$.</li>
+</ul>
+<p><strong>Problem 3.</strong> Show WLLN from Chebyshev when variance finite (already done in §9.3).</p>
+<p><strong>Problem 4.</strong> Delta method: $X \sim \text{Poisson}(\lambda)$, $\lambda$ large. Approximate distribution of $\sqrt{X}$.</p>
+<ul>
+<li>$\sqrt{n}(\bar X - \lambda) \to N(0, \lambda)$, $g(x) = \sqrt{x}$, $g'(\lambda) = \frac{1}{2\sqrt\lambda}$.</li>
+<li>$\sqrt{n}(\sqrt{\bar X} - \sqrt\lambda) \to N(0, \lambda \cdot \frac{1}{4\lambda}) = N(0, \frac14)$. The variance-stabilizing transform for Poisson is the square root!</li>
+</ul>
+<p><strong>Problem 5.</strong> Show CLT via CF (skeleton) — see Module 8, §8.9.</p>
+<hr />
+<h2>9.14 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Thinking the LLN &quot;fixes&quot; runs</strong> — gambler's fallacy; independence means past doesn't change future.</li>
+<li><strong>Claiming &quot;converges&quot; without specifying the mode</strong> — a.s. vs probability vs distribution differ.</li>
+<li><strong>Applying CLT without finite variance</strong> — Cauchy has no CLT in the usual form.</li>
+<li><strong>Ignoring the $1/\sqrt{n}$ scale</strong> — the <em>standardized</em> sum converges, not the sum itself.</li>
+<li><strong>Using delta method with $g'(\mu) = 0$</strong> — the result degenerates; need the second-order version.</li>
+<li><strong>Treating large deviations as exact</strong> — they give exponential rates; constants require care.</li>
+</ol>
+<hr />
+<h2>9.15 Key Takeaways</h2>
+<ul>
+<li>Four modes: distribution, probability, almost sure, $L^p$; a.s. ⇒ prob ⇒ dist; $L^p$ ⇒ prob.</li>
+<li><strong>WLLN:</strong> $\bar{X}_n \xrightarrow{p} \mu$ (Chebyshev proof).</li>
+<li><strong>SLLN:</strong> $\bar{X}_n \xrightarrow{a.s.} \mu$ (Borel–Cantelli).</li>
+<li><strong>CLT:</strong> standardized sums ⇒ $N(0,1)$, whenever variance is finite.</li>
+<li>Lindeberg/Lyapunov: conditions for non-identical independent variables.</li>
+<li>Slutsky: mixed convergence for ratios/linear combos.</li>
+<li>Delta method: normality of functions of asymptotically-normal estimators.</li>
+<li>LIL: exact fluctuation frontier $\sqrt{2n\ln\ln n}$.</li>
+<li>Stable laws extend CLT to infinite variance (Cauchy $\alpha=1$, normal $\alpha=2$).</li>
+<li>EVT governs maxima (Gumbel/Fréchet/Weibull).</li>
+<li>Large deviations: rare-event probabilities decay as $e^{-nI}$.</li>
+</ul>
+<p><strong>Next:</strong> Module 10 — Measure-theoretic foundations, the rigorous language of modern probability.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>

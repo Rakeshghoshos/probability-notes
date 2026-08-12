@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 08: Generating Functions And Transforms</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1d212b;
+  --border: #2a2f3a;
+  --text: #e6e9ef;
+  --muted: #9aa4b2;
+  --accent: #4f8cff;
+  --accent-soft: rgba(79, 140, 255, 0.12);
+  --green: #3fb950;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 24px 96px; }
+nav.topnav {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; margin: 24px auto;
+  position: sticky; top: 12px; z-index: 50;
+}
+nav.topnav .crumb { color: var(--muted); font-size: 14px; }
+nav.topnav a {
+  color: var(--accent); text-decoration: none; font-size: 14px;
+  padding: 4px 10px; border-radius: 8px; font-weight: 600;
+}
+nav.topnav a:hover { background: var(--accent-soft); }
+nav.topnav .spacer { flex: 1; }
+h1, h2, h3, h4 { line-height: 1.25; color: #fff; margin-top: 1.6em; }
+h1 { font-size: 2em; border-bottom: 1px solid var(--border); padding-bottom: .35em; }
+h2 { font-size: 1.45em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h3 { font-size: 1.15em; }
+h2::before { content: "▸ "; color: var(--accent); }
+a { color: var(--accent); }
+p { margin: .9em 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.4em 0; }
+ul, ol { padding-left: 1.5em; }
+li { margin: .35em 0; }
+li > ul { margin: .2em 0; }
+strong { color: #fff; }
+em { color: #d8dcea; }
+code {
+  font-family: var(--mono); font-size: .86em; background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: .1em .35em;
+}
+pre { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; border: none; padding: 0; }
+table {
+  border-collapse: collapse; width: 100%; margin: 1.2em 0;
+  background: var(--panel); border-radius: 10px; overflow: hidden;
+}
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: #fff; font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--accent-soft); }
+blockquote {
+  margin: 1.2em 0; padding: 10px 18px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0; color: #cfe0ff;
+}
+blockquote p { margin: .4em 0; }
+input[type="checkbox"] { transform: scale(1.35); margin-right: 10px; accent-color: var(--green); }
+mjx-container { overflow-x: auto; }
+.status {
+  display: inline-block; padding: 2px 12px; border-radius: 20px;
+  font-size: .8em; font-weight: 700; background: var(--panel-2);
+  border: 1px solid var(--border); color: var(--muted);
+}
+footer { margin-top: 4em; padding-top: 1.5em; border-top: 1px solid var(--border); color: var(--muted); font-size: .85em; text-align: center; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  chtml: { scale: 1.05, displayAlign: 'left', displayIndent: '0em' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<nav class="topnav wrap"><a href="../modules.html">&#9776; All modules</a><span class="crumb">/</span><span class="crumb">Module 08: Generating Functions And Transforms</span><span class="spacer"></span><a href="../modules/07-inequalities-and-probability-bounds.html">&larr; Prev</a><a href="../modules/09-limit-theorems-and-convergence.html">Next &rarr;</a></nav>
+<main class="wrap">
+<h1>Module 8: Generating Functions and Transforms</h1>
+<blockquote>
+<p><strong>Big Picture:</strong> Generating functions are the &quot;superpower&quot; of probability. They pack an entire distribution into a single function, turn sums of random variables into <em>products</em> of functions (transforming convolution into algebra), and read off moments by differentiation. The characteristic function is so powerful that it's the standard tool for proving the Central Limit Theorem and other deep results. This module is where probability becomes algebraically elegant.</p>
+</blockquote>
+<hr />
+<h2>8.1 Probability Generating Function (PGF)</h2>
+<p>For a <strong>non-negative integer-valued</strong> RV $X$:</p>
+<p>$$\boxed{G_X(s) = E[s^X] = \sum_{k=0}^{\infty} p_k\, s^k} \qquad \text{where } p_k = P(X = k)$$</p>
+<p><strong>Key facts:</strong></p>
+<ul>
+<li>$G_X(1) = \sum p_k = 1$.</li>
+<li>The PGF <strong>uniquely determines</strong> the distribution: $p_k = \frac{G^{(k)}(0)}{k!}$ (Taylor coefficient extraction).</li>
+<li><strong>Moments:</strong> $E[X] = G'(1)$, $E[X(X-1)] = G''(1)$ (factorial moments). Then $\operatorname{Var}(X) = G''(1) + G'(1) - (G'(1))^2$.</li>
+</ul>
+<blockquote>
+<p><strong>Example (Bernoulli).</strong> $G(s) = (1-p) + ps$. Then $G'(s) = p$, $G'(1) = p = E[X]$ ✓; $G'' = 0$; $\operatorname{Var} = 0 + p - p^2 = p(1-p)$ ✓.</p>
+</blockquote>
+<blockquote>
+<p><strong>Example (Poisson).</strong> $G(s) = \sum_k \frac{e^{-\lambda}\lambda^k}{k!} s^k = e^{-\lambda} e^{\lambda s} = e^{\lambda(s-1)}$.</p>
+<ul>
+<li>$E[X] = G'(1) = \lambda e^{\lambda(s-1)}|_{s=1} = \lambda$ ✓.</li>
+<li>$G''(1) = \lambda^2$, so $\operatorname{Var} = \lambda^2 + \lambda - \lambda^2 = \lambda$ ✓.</li>
+</ul>
+</blockquote>
+<hr />
+<h2>8.2 Moment Generating Function (MGF)</h2>
+<p>For <strong>any</strong> RV with all moments:</p>
+<p>$$\boxed{M_X(t) = E[e^{tX}] = \begin{cases} \sum_x e^{tx} p(x) & \text{discrete} \\ \int e^{tx} f(x)\, dx & \text{continuous} \end{cases}}$$</p>
+<p><strong>Moments by Taylor expansion:</strong>
+$$M_X(t) = 1 + E[X]t + \frac{E[X^2]}{2!} t^2 + \frac{E[X^3]}{3!} t^3 + \cdots$$
+so
+$$\boxed{E[X^n] = M_X^{(n)}(0)}$$</p>
+<blockquote>
+<p><strong>Example (standard normal).</strong> $Z \sim N(0,1)$:
+$$M_Z(t) = \int_{-\infty}^{\infty} \frac{1}{\sqrt{2\pi}} e^{tx} e^{-x^2/2} dx = e^{t^2/2}$$
+(Complete the square: $tx - x^2/2 = -(x-t)^2/2 + t^2/2$.)</p>
+<ul>
+<li>$E[Z] = M'(0) = 0$ ✓, $E[Z^2] = M''(0) = 1$ ✓, $E[Z^4] = 3$ (fourth moment of normal).</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>Example (exponential).</strong> $M_X(t) = \frac{\lambda}{\lambda - t}$ for $t < \lambda$. $E[X] = \frac{1}{\lambda}$ ✓, $E[X^2] = \frac{2}{\lambda^2}$, so $\operatorname{Var} = \frac{1}{\lambda^2}$ ✓.</p>
+</blockquote>
+<p><strong>Caveat:</strong> MGF may not exist (infinite) for heavy-tailed distributions (e.g., lognormal, Cauchy). Use the characteristic function (§8.3), which <em>always</em> exists.</p>
+<hr />
+<h2>8.3 Characteristic Function (CF)</h2>
+<p>$$\boxed{\phi_X(t) = E[e^{itX}]} \qquad i = \sqrt{-1}$$</p>
+<p><strong>Why it's the ultimate tool:</strong></p>
+<ul>
+<li><strong>Always exists</strong> — $|e^{itx}| = 1$, so the expectation is bounded.</li>
+<li>Uniquely determines the distribution (inversion formula, §8.6).</li>
+<li>Works for all distributions including those without moments.</li>
+</ul>
+<blockquote>
+<p><strong>Example (normal).</strong> $X \sim N(\mu, \sigma^2)$: $\phi_X(t) = e^{i\mu t - \sigma^2 t^2/2}$.
+<strong>Example (Cauchy).</strong> $\phi_X(t) = e^{-|t|}$ — CF exists even though the distribution has no mean!</p>
+</blockquote>
+<hr />
+<h2>8.4 Laplace Transform</h2>
+<p>For non-negative $X$:
+$$\mathcal{L}_X(s) = E[e^{-sX}] = \int_0^\infty e^{-sx} f(x)\, dx, \qquad s \ge 0$$</p>
+<p>Related to the MGF by $\mathcal{L}_X(s) = M_X(-s)$. Used heavily in reliability (lifetime distributions), queueing theory (Laplace–Stieltjes), and the study of sums.</p>
+<hr />
+<h2>8.5 Cumulants</h2>
+<p>The <strong>cumulant generating function</strong>:
+$$K_X(t) = \ln M_X(t)$$</p>
+<p>Its Taylor coefficients are the <strong>cumulants</strong> $\kappa_n = K^{(n)}(0)$:
+$$K_X(t) = \kappa_1 t + \frac{\kappa_2}{2!}t^2 + \frac{\kappa_3}{3!}t^3 + \cdots$$</p>
+<p><strong>First cumulants:</strong></p>
+<ul>
+<li>$\kappa_1 = E[X]$ (mean).</li>
+<li>$\kappa_2 = \operatorname{Var}(X)$ (variance).</li>
+<li>$\kappa_3 = E[(X-\mu)^3]$ (third central moment = skewness numerator).</li>
+<li>$\kappa_4 = $ fourth central moment $- 3\sigma^4$ (excess kurtosis numerator).</li>
+</ul>
+<p><strong>Crucial property:</strong> for independent $X, Y$, <strong>cumulants add</strong>:
+$$\kappa_n(X + Y) = \kappa_n(X) + \kappa_n(Y)$$</p>
+<p>This is why cumulants are the natural language for sums and for characterizing distributions (e.g., normal = all cumulants beyond 2 vanish).</p>
+<hr />
+<h2>8.6 Inversion Formula</h2>
+<p>Recover the distribution from its characteristic function:</p>
+<p><strong>Discrete:</strong> $p_k = \frac{1}{2\pi}\int_{-\pi}^{\pi} e^{-itk}\phi_X(t)\, dt$.</p>
+<p><strong>Continuous:</strong> $f(x) = \frac{1}{2\pi}\int_{-\infty}^{\infty} e^{-itx}\phi_X(t)\, dt$ (under regularity conditions).</p>
+<blockquote>
+<p><strong>Example.</strong> Show $\phi_X(t) = e^{-|t|}$ corresponds to the Cauchy density:
+$$\frac{1}{2\pi}\int_{-\infty}^{\infty} e^{-itx} e^{-|t|} dt = \frac{1}{\pi(1+x^2)}$$
+— the classic Fourier pair. Inversion is how you prove &quot;CF determines the distribution&quot; and how tables of transforms are built.</p>
+</blockquote>
+<hr />
+<h2>8.7 Uniqueness Theorem</h2>
+<p><strong>If two random variables have the same characteristic function (or MGF/PGF), they have the same distribution.</strong></p>
+<p>$$M_X(t) = M_Y(t) \ \forall t \ \Rightarrow \ X \stackrel{d}{=} Y \qquad \text{(same for } \phi, G)$$</p>
+<blockquote>
+<p><strong>Why it matters:</strong> if you compute an MGF and recognize it as, say, $e^{t^2/2}$, then the variable <em>is</em> standard normal. This &quot;match the MGF&quot; trick solves endless problems: &quot;find the distribution of $aX + b$&quot;, &quot;find the sum of two gammas&quot;, etc.</p>
+</blockquote>
+<hr />
+<h2>8.8 Convolution Theorem</h2>
+<p>The single most useful result in this module:</p>
+<p>$$\text{For independent } X, Y:\quad M_{X+Y}(t) = M_X(t)\, M_Y(t)$$</p>
+<p>$$G_{X+Y}(s) = G_X(s)\, G_Y(s) \qquad \phi_{X+Y}(t) = \phi_X(t)\, \phi_Y(t)$$</p>
+<p><em>Sums become products; convolution becomes multiplication.</em></p>
+<blockquote>
+<p><strong>Example 1 (normal).</strong> $X \sim N(\mu_1, \sigma_1^2)$, $Y \sim N(\mu_2, \sigma_2^2)$ independent.
+$$M_{X+Y}(t) = e^{\mu_1 t + \sigma_1^2 t^2/2}\, e^{\mu_2 t + \sigma_2^2 t^2/2} = e^{(\mu_1+\mu_2)t + (\sigma_1^2+\sigma_2^2)t^2/2}$$
+⇒ $X + Y \sim N(\mu_1 + \mu_2, \sigma_1^2 + \sigma_2^2)$. <em>One line instead of a double integral.</em></p>
+</blockquote>
+<blockquote>
+<p><strong>Example 2 (Poisson).</strong> $X, Y$ independent Poisson($\lambda_1$), Poisson($\lambda_2$):
+$$G_{X+Y}(s) = e^{\lambda_1(s-1)} e^{\lambda_2(s-1)} = e^{(\lambda_1+\lambda_2)(s-1)}$$
+⇒ $X + Y \sim \text{Poisson}(\lambda_1+\lambda_2)$. ✓ (matches Module 6 convolution.)</p>
+</blockquote>
+<blockquote>
+<p><strong>Example 3 (binomial → normal limit).</strong> $S_n = \sum X_i$, $X_i$ i.i.d. Bernoulli($p$): $G(s) = [(1-p) + ps]^n$ ⇒ Binomial($n,p$). ✓</p>
+</blockquote>
+<hr />
+<h2>8.9 Continuity Theorem (Lévy's Theorem)</h2>
+<p><strong>If $\phi_{X_n}(t) \to \phi_X(t)$ pointwise for all $t$ (continuous at 0), then $X_n$ converges in distribution to $X$.</strong></p>
+<p>This is the <em>easy path</em> to the Central Limit Theorem: instead of showing CDFs converge, just show the characteristic functions converge. Normalize $S_n$, compute the CF, take the limit, recognize $e^{-t^2/2}$ — done. (Module 9 walks through this.)</p>
+<blockquote>
+<p><strong>Example (the CLT skeleton).</strong> $S_n = \sum_{i=1}^n X_i$, $X_i$ i.i.d., mean 0, variance 1. Then $Z_n = S_n/\sqrt{n}$ has
+$$\phi_{Z_n}(t) = \left[\phi_X\left(\frac{t}{\sqrt{n}}\right)\right]^n \to e^{-t^2/2}$$
+using the expansion $\phi_X(u) = 1 - \frac{u^2}{2} + o(u^2)$ and $(1 - a/n)^n \to e^{-a}$. Hence $Z_n \Rightarrow N(0,1)$. ✓</p>
+</blockquote>
+<hr />
+<h2>8.10 Summary of Transforms</h2>
+<table>
+<thead>
+<tr>
+<th>Transform</th>
+<th>Definition</th>
+<th>Exists always?</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PGF $G_X(s)$</td>
+<td>$E[s^X]$, integer $X \ge 0$</td>
+<td>Yes (for integer-valued)</td>
+<td>Discrete distributions, branching processes</td>
+</tr>
+<tr>
+<td>MGF $M_X(t)$</td>
+<td>$E[e^{tX}]$</td>
+<td>No (may diverge)</td>
+<td>Moments, sums, Normal/Poisson/Gamma</td>
+</tr>
+<tr>
+<td>CF $\phi_X(t)$</td>
+<td>$E[e^{itX}]$</td>
+<td><strong>Yes, always</strong></td>
+<td>Limit theorems, heavy-tailed variables</td>
+</tr>
+<tr>
+<td>Laplace $\mathcal{L}(s)$</td>
+<td>$E[e^{-sX}]$, $X\ge0$</td>
+<td>Yes</td>
+<td>Reliability, queues</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The MGF for common distributions:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>MGF $M_X(t)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bernoulli($p$)</td>
+<td>$(1-p) + pe^t$</td>
+</tr>
+<tr>
+<td>Binomial($n,p$)</td>
+<td>$((1-p)+pe^t)^n$</td>
+</tr>
+<tr>
+<td>Poisson($\lambda$)</td>
+<td>$e^{\lambda(e^t - 1)}$</td>
+</tr>
+<tr>
+<td>Geometric($p$)</td>
+<td>$\frac{pe^t}{1 - (1-p)e^t}$</td>
+</tr>
+<tr>
+<td>Exponential($\lambda$)</td>
+<td>$\frac{\lambda}{\lambda - t}$</td>
+</tr>
+<tr>
+<td>Gamma($\alpha,\lambda$)</td>
+<td>$\left(\frac{\lambda}{\lambda-t}\right)^\alpha$</td>
+</tr>
+<tr>
+<td>Normal($\mu,\sigma^2$)</td>
+<td>$e^{\mu t + \sigma^2 t^2/2}$</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8.11 Worked Problems</h2>
+<p><strong>Problem 1.</strong> $X \sim \text{Gamma}(r, \lambda)$, $Y \sim \text{Gamma}(s, \lambda)$ independent. Find distribution of $X + Y$.</p>
+<ul>
+<li>$M_{X+Y}(t) = \left(\frac{\lambda}{\lambda-t}\right)^r \left(\frac{\lambda}{\lambda-t}\right)^s = \left(\frac{\lambda}{\lambda-t}\right)^{r+s}$ ⇒ $\text{Gamma}(r+s, \lambda)$. ✓</li>
+</ul>
+<p><strong>Problem 2.</strong> Use the MGF to compute $E[X]$ and $\operatorname{Var}(X)$ for $X \sim \text{Poisson}(\lambda)$.</p>
+<ul>
+<li>$M'(t) = \lambda e^{\lambda(e^t-1)} e^t$, $M'(0) = \lambda$.</li>
+<li>$M''(t) = \lambda e^t M'(t)$-style derivative gives $M''(0) = \lambda^2 + \lambda$; $\operatorname{Var} = \lambda^2+\lambda-\lambda^2 = \lambda$. ✓</li>
+</ul>
+<p><strong>Problem 3.</strong> The MGF of $Y = aX + b$ in terms of $M_X$:</p>
+<ul>
+<li>$M_Y(t) = E[e^{t(aX+b)}] = e^{bt} M_X(at)$. Example: $Z = (X-\mu)/\sigma$ for $X \sim N(\mu,\sigma^2)$: $M_Z(t) = e^{-\mu t/\sigma} e^{\mu t/\sigma + \sigma^2 t^2/(2\sigma^2)} = e^{t^2/2}$. ✓</li>
+</ul>
+<p><strong>Problem 4.</strong> Sum of a Poisson number of Bernoulli's (compound distribution). If $N \sim \text{Poisson}(\lambda)$ and given $N$, the $X_i$ are i.i.d. Bernoulli($p$), then $S = \sum_{i=1}^N X_i$ has $G_S(s) = E[G_X(s)^N] = e^{\lambda(G_X(s)-1)} = e^{\lambda((1-p)+ps - 1)} = e^{\lambda p (s-1)}$ ⇒ $S \sim \text{Poisson}(\lambda p)$. This &quot;random sum&quot; trick underlies thinning.</p>
+<p><strong>Problem 5.</strong> Prove: if $X$ has all cumulants $\kappa_n = 0$ for $n \ge 3$, then $X$ is normal.</p>
+<ul>
+<li>$K(t) = \mu t + \frac{\sigma^2}{2}t^2$ ⇒ $M(t) = e^{\mu t + \sigma^2 t^2/2}$ ⇒ $X \sim N(\mu, \sigma^2)$. (Uniqueness + normal MGF.)</li>
+</ul>
+<hr />
+<h2>8.12 Common Beginner Mistakes</h2>
+<ol>
+<li><strong>Confusing PGF, MGF, CF, Laplace</strong> — PGF only for integer-valued; CF always exists; MGF may not.</li>
+<li><strong>Forgetting the factorial moment correction</strong> — $\operatorname{Var}$ uses $E[X(X-1)] = G''(1)$, then adjust.</li>
+<li><strong>Evaluating moments at the wrong $t$</strong> — moments come from derivatives at $t = 0$.</li>
+<li><strong>Multiplying MGFs for dependent variables</strong> — the convolution theorem requires <em>independence</em>.</li>
+<li><strong>Treating MGF convergence as harmless</strong> — the domain matters (e.g., exponential $t < \lambda$).</li>
+<li><strong>Assuming a distribution from matching just one moment</strong> — uniqueness needs the <em>whole</em> function.</li>
+</ol>
+<hr />
+<h2>8.13 Key Takeaways</h2>
+<ul>
+<li>PGF $G(s) = E[s^X]$; MGF $M(t) = E[e^{tX}]$; CF $\phi(t) = E[e^{itX}]$; Laplace $E[e^{-sX}]$.</li>
+<li>Moments: $E[X^n] = M^{(n)}(0)$; $p_k = G^{(k)}(0)/k!$.</li>
+<li>Independent sums: transforms multiply (convolution theorem).</li>
+<li>Cumulants add under independent sums; normal ⇔ cumulants vanish beyond order 2.</li>
+<li>Uniqueness: same CF/MGF/PGF ⇒ same distribution.</li>
+<li>Continuity theorem: CF convergence ⇒ convergence in distribution ⇒ CLT proof.</li>
+<li>CF is the universal tool — always exists, even for Cauchy.</li>
+</ul>
+<p><strong>Next:</strong> Module 9 — Limit theorems: where probability becomes deep.</p>
+
+<footer>Generated from markdown source &middot; math rendered by MathJax</footer>
+</main>
+</body>
+</html>
